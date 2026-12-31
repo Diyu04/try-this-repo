@@ -1,0 +1,146 @@
+{
+  "recipe": "doc-rag-edge-stack",
+  "stack": [
+    "microsoft/markitdown v0.1.10",
+    "duckdb/duckdb v2.0.1",
+    "honojs/hono v5.0.7"
+  ],
+  "machine": "Darwin arm64",
+  "docs_ingested": 6,
+  "chunks_indexed": 16,
+  "raw_corpus_bytes": 133902,
+  "parquet_index_bytes": 4121,
+  "storage_reduction_pct": 96.9,
+  "pipeline_timings_ms": {
+    "stage1_markitdown_convert_ms": 177.21,
+    "stage2_duckdb_fts_parquet_ms": 17.36,
+    "stage2_duckdb_bm25_sql_ms": 6.18,
+    "stage3_hono_rpc_avg_us": 14.7,
+    "cold_build_to_first_answer_ms": 200.76
+  },
+  "hono_edge_search_throughput": {
+    "iterations": 5000,
+    "total_ms": 73.68,
+    "req_per_sec": 67859,
+    "avg_us": 14.7
+  },
+  "duckdb_bm25_top_hits": {
+    "DPDP Act PII tokenization vector indexing": [
+      {
+        "chunk_id": "vendor_sla_contract::s3",
+        "source_file": "vendor_sla_contract.docx",
+        "doc_format": "DOCX",
+        "section_title": "2. Security & DPDP Act 2023 Guardrails",
+        "est_tokens": 69,
+        "bm25_score": 5.435,
+        "snippet": "## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit lo"
+      },
+      {
+        "chunk_id": "razorpay_gst_invoice::s1",
+        "source_file": "razorpay_gst_invoice.html",
+        "doc_format": "HTML",
+        "section_title": "Tax Invoice #INV-BLR-2026-0842",
+        "est_tokens": 125,
+        "bm25_score": 0.997,
+        "snippet": "# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) · **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n"
+      }
+    ],
+    "H100 Spot Mumbai GPU spend": [
+      {
+        "chunk_id": "q3_saas_metrics::s2",
+        "source_file": "q3_saas_metrics.xlsx",
+        "doc_format": "XLSX",
+        "section_title": "GPU_Infra_Spend",
+        "est_tokens": 65,
+        "bm25_score": 4.691,
+        "snippet": "## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 1485000 | 86.4 |\n| ap-south-2 (Hyderabad) | 16"
+      },
+      {
+        "chunk_id": "vendor_sla_contract::s1",
+        "source_file": "vendor_sla_contract.docx",
+        "doc_format": "DOCX",
+        "section_title": "KaveriCloud AI — Master Enterprise SLA (FY26)",
+        "est_tokens": 50,
+        "bm25_score": 0.78,
+        "snippet": "# KaveriCloud AI — Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers."
+      }
+    ],
+    "IGST 18% invoice payable NEFT": [
+      {
+        "chunk_id": "razorpay_gst_invoice::s1",
+        "source_file": "razorpay_gst_invoice.html",
+        "doc_format": "HTML",
+        "section_title": "Tax Invoice #INV-BLR-2026-0842",
+        "est_tokens": 125,
+        "bm25_score": 3.09,
+        "snippet": "# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) · **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n"
+      },
+      {
+        "chunk_id": "razorpay_gst_invoice::s0",
+        "source_file": "razorpay_gst_invoice.html",
+        "doc_format": "HTML",
+        "section_title": "razorpay_gst_invoice.html",
+        "est_tokens": 7,
+        "bm25_score": 0.822,
+        "snippet": "Print view optimized for IE11"
+      }
+    ],
+    "Hono edge gateway Zod payload Redis": [
+      {
+        "chunk_id": "redis_failover_postmortem::s3",
+        "source_file": "redis_failover_postmortem.html",
+        "doc_format": "HTML",
+        "section_title": "Action Items",
+        "est_tokens": 35,
+        "bm25_score": 6.137,
+        "snippet": "## Action Items\n\n* Enforce Zod payload caps (max 256 KB) at the Hono edge gateway.\n* Keep Redis maxclients alert threshold at 70% capacity."
+      },
+      {
+        "chunk_id": "edge_gateway_quota_policy::s1",
+        "source_file": "edge_gateway_quota_policy.docx",
+        "doc_format": "DOCX",
+        "section_title": "Edge Gateway Rate-Limit & Token Quota Policy",
+        "est_tokens": 36,
+        "bm25_score": 3.172,
+        "snippet": "# Edge Gateway Rate-Limit & Token Quota Policy\n\nAll external RAG API tenants authenticate via HMAC-SHA256 bearer keys at the Hono edge worker."
+      }
+    ]
+  },
+  "verified_hono_rpc_response": {
+    "ok": true,
+    "query": "DPDP Act PII tokenization Mumbai H100 spend",
+    "totalMatches": 3,
+    "packedTokens": 184,
+    "budgetRemainingTokens": 316,
+    "searchTimeUs": 138,
+    "citations": [
+      {
+        "chunkId": "vendor_sla_contract::s3",
+        "sourceFile": "vendor_sla_contract.docx",
+        "format": "DOCX",
+        "section": "2. Security & DPDP Act 2023 Guardrails",
+        "bm25Score": 7.954,
+        "tokens": 69,
+        "excerpt": "## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokeni"
+      },
+      {
+        "chunkId": "q3_saas_metrics::s2",
+        "sourceFile": "q3_saas_metrics.xlsx",
+        "format": "XLSX",
+        "section": "GPU_Infra_Spend",
+        "bm25Score": 7.901,
+        "tokens": 65,
+        "excerpt": "## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 148500"
+      },
+      {
+        "chunkId": "vendor_sla_contract::s1",
+        "sourceFile": "vendor_sla_contract.docx",
+        "format": "DOCX",
+        "section": "KaveriCloud AI — Master Enterprise SLA (FY26)",
+        "bm25Score": 1.887,
+        "tokens": 50,
+        "excerpt": "# KaveriCloud AI — Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated "
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+[project]
+name = "recipe-doc-rag-edge-stack"
+version = "0.1.0"
+description = "Multi-repo recipe: MarkItDown + DuckDB 2.0 FTS BM25 + Hono v5 Typed Edge RAG API"
+requires-python = ">=3.11"
+dependencies = [
+    "markitdown[docx,pptx,xlsx]>=0.1.1",
+    "duckdb>=1.2.0",
+    "openpyxl>=3.1.0",
+    "python-docx>=1.1.0",
+    "python-pptx>=1.0.0",
+]

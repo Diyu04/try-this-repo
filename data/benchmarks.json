@@ -1,0 +1,423 @@
+{
+  "generated_at": "2026-12-31",
+  "combined_github_stars": 355750,
+  "unique_repos_count": 5,
+  "repos": {
+    "markitdown": {
+      "stars": 205744,
+      "kind": "single",
+      "category": "ai-docs",
+      "tool": "microsoft/markitdown",
+      "version": "0.1.10",
+      "python": "3.12.13",
+      "machine": "Darwin arm64",
+      "files_converted": 4,
+      "total_latency_ms": 124.07,
+      "total_raw_bytes": 96440,
+      "total_markdown_bytes": 2471,
+      "overall_byte_reduction_pct": 97.4,
+      "html_raw_est_tokens": 4830,
+      "html_clean_est_tokens": 133,
+      "html_token_savings_pct": 97.2,
+      "files": [
+        {
+          "file": "q3_saas_metrics.xlsx",
+          "format": "XLSX",
+          "raw_bytes": 5742,
+          "markdown_bytes": 524,
+          "est_llm_tokens": 131,
+          "size_reduction_pct": 90.9,
+          "latency_ms": 10.74,
+          "markdown_preview": "## ARR_By_Tier\n| Plan Tier | Active Orgs | ACV (INR Lakhs) | Net Dollar Retention | CAC Payback (Mo) |\n| --- | --- | --- | --- | --- |\n| Enterprise AI | 42 | 38.5 | 134% | 7.2 |\n| Growth RAG | 185 | 9.4 | 118% | 5.1 |\n| Self-Serve Dev | 910 | 1.2 | 104% | 2.4 |\n\n## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 1485000 | 86.4 |\n| ap-south-2 (Hyderabad) | 16x L40S Inference | 1440 | 920000 | 79.1 |"
+        },
+        {
+          "file": "vendor_sla_contract.docx",
+          "format": "DOCX",
+          "raw_bytes": 37265,
+          "markdown_bytes": 803,
+          "est_llm_tokens": 200,
+          "size_reduction_pct": 97.8,
+          "latency_ms": 103.59,
+          "markdown_preview": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
+        },
+        {
+          "file": "board_review_deck.pptx",
+          "format": "PPTX",
+          "raw_bytes": 34111,
+          "markdown_bytes": 609,
+          "est_llm_tokens": 151,
+          "size_reduction_pct": 98.2,
+          "latency_ms": 6.8,
+          "markdown_preview": "<!-- Slide number: 1 -->\n# KaveriCloud AI \u2014 Q3 Engineering Review\nBengaluru Core Platform Team \u00b7 October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated \u2014 Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
+        },
+        {
+          "file": "razorpay_gst_invoice.html",
+          "format": "HTML",
+          "raw_bytes": 19322,
+          "markdown_bytes": 535,
+          "est_llm_tokens": 133,
+          "size_reduction_pct": 97.2,
+          "latency_ms": 2.81,
+          "markdown_preview": "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard \u2014 ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
+        }
+      ]
+    },
+    "duckdb": {
+      "stars": 44716,
+      "kind": "single",
+      "category": "fast-data",
+      "tool": "duckdb/duckdb",
+      "version": "2.0.1",
+      "python": "3.12.13",
+      "machine": "Darwin arm64",
+      "rows": 1000000,
+      "csv_size_mb": 60.71,
+      "parquet_size_mb": 6.32,
+      "storage_compression_x": 9.6,
+      "benchmarks_ms": {
+        "sqlite_load_plus_query_ms": 1377.0,
+        "python_csv_loop_ms": 582.1,
+        "sqlite_warm_query_only_ms": 417.0,
+        "duckdb_direct_csv_ms": 35.3,
+        "duckdb_parquet_window_ms": 8.6
+      },
+      "speedups": {
+        "vs_python_csv_x": 67.8,
+        "vs_sqlite_end_to_end_x": 160.4,
+        "vs_sqlite_warm_query_x": 48.6
+      },
+      "corridor_leaders": [
+        {
+          "corridor": "Mumbai-BKC",
+          "top_psp": "PhonePe",
+          "ok_txns": 31437,
+          "gmv_crores": 7.7,
+          "avg_ticket_inr": 2450.04,
+          "p95_latency_ms": 692,
+          "corridor_rank": 1
+        },
+        {
+          "corridor": "Bengaluru-Indiranagar",
+          "top_psp": "Paytm",
+          "ok_txns": 31426,
+          "gmv_crores": 7.69,
+          "avg_ticket_inr": 2447.31,
+          "p95_latency_ms": 692,
+          "corridor_rank": 1
+        },
+        {
+          "corridor": "Hyderabad-Hitech",
+          "top_psp": "PhonePe",
+          "ok_txns": 31323,
+          "gmv_crores": 7.65,
+          "avg_ticket_inr": 2442.45,
+          "p95_latency_ms": 692,
+          "corridor_rank": 1
+        },
+        {
+          "corridor": "Delhi-NCR",
+          "top_psp": "Paytm",
+          "ok_txns": 31033,
+          "gmv_crores": 7.65,
+          "avg_ticket_inr": 2464.98,
+          "p95_latency_ms": 691,
+          "corridor_rank": 1
+        },
+        {
+          "corridor": "Chennai-OMR",
+          "top_psp": "GPay",
+          "ok_txns": 30892,
+          "gmv_crores": 7.61,
+          "avg_ticket_inr": 2461.99,
+          "p95_latency_ms": 692,
+          "corridor_rank": 1
+        },
+        {
+          "corridor": "Bengaluru-HSR",
+          "top_psp": "CRED",
+          "ok_txns": 30905,
+          "gmv_crores": 7.58,
+          "avg_ticket_inr": 2454.23,
+          "p95_latency_ms": 692,
+          "corridor_rank": 1
+        }
+      ]
+    },
+    "hono": {
+      "stars": 33757,
+      "kind": "single",
+      "category": "edge-web",
+      "tool": "honojs/hono",
+      "version": "5.0.7",
+      "node": "v26.15.0",
+      "machine": "Darwin arm64",
+      "app_lines_of_code": 49,
+      "iterations": 10000,
+      "get_models_benchmark": {
+        "total_ms": 26.67,
+        "req_per_sec": 374964,
+        "avg_us": 2.7
+      },
+      "post_zod_rpc_benchmark": {
+        "total_ms": 104.6,
+        "req_per_sec": 95599,
+        "avg_us": 10.5,
+        "p50_us": 9.1,
+        "p99_us": 28.5
+      },
+      "verified_rpc_response": {
+        "ok": true,
+        "model": "gemini-2.5-flash",
+        "fitsContext": true,
+        "monthlyRequests": 250000,
+        "estimatedMonthlyInr": 15000,
+        "routingTier": "pay-as-you-go"
+      },
+      "verified_zod_400_sample": {
+        "status": 400,
+        "success": false,
+        "firstIssue": {
+          "code": "too_small",
+          "minimum": 1,
+          "type": "number",
+          "inclusive": true,
+          "exact": false,
+          "message": "Number must be greater than or equal to 1",
+          "path": [
+            "promptTokens"
+          ]
+        }
+      }
+    }
+  },
+  "recipes": {
+    "doc-rag-edge-stack": {
+      "combined_stars": 284217,
+      "kind": "recipe",
+      "category": "ai-docs",
+      "recipe": "doc-rag-edge-stack",
+      "stack": [
+        "microsoft/markitdown v0.1.10",
+        "duckdb/duckdb v2.0.1",
+        "honojs/hono v5.0.7"
+      ],
+      "machine": "Darwin arm64",
+      "docs_ingested": 6,
+      "chunks_indexed": 16,
+      "raw_corpus_bytes": 133902,
+      "parquet_index_bytes": 4121,
+      "storage_reduction_pct": 96.9,
+      "pipeline_timings_ms": {
+        "stage1_markitdown_convert_ms": 177.21,
+        "stage2_duckdb_fts_parquet_ms": 17.36,
+        "stage2_duckdb_bm25_sql_ms": 6.18,
+        "stage3_hono_rpc_avg_us": 14.7,
+        "cold_build_to_first_answer_ms": 200.76
+      },
+      "hono_edge_search_throughput": {
+        "iterations": 5000,
+        "total_ms": 73.68,
+        "req_per_sec": 67859,
+        "avg_us": 14.7
+      },
+      "duckdb_bm25_top_hits": {
+        "DPDP Act PII tokenization vector indexing": [
+          {
+            "chunk_id": "vendor_sla_contract::s3",
+            "source_file": "vendor_sla_contract.docx",
+            "doc_format": "DOCX",
+            "section_title": "2. Security & DPDP Act 2023 Guardrails",
+            "est_tokens": 69,
+            "bm25_score": 5.435,
+            "snippet": "## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit lo"
+          },
+          {
+            "chunk_id": "razorpay_gst_invoice::s1",
+            "source_file": "razorpay_gst_invoice.html",
+            "doc_format": "HTML",
+            "section_title": "Tax Invoice #INV-BLR-2026-0842",
+            "est_tokens": 125,
+            "bm25_score": 0.997,
+            "snippet": "# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n"
+          }
+        ],
+        "H100 Spot Mumbai GPU spend": [
+          {
+            "chunk_id": "q3_saas_metrics::s2",
+            "source_file": "q3_saas_metrics.xlsx",
+            "doc_format": "XLSX",
+            "section_title": "GPU_Infra_Spend",
+            "est_tokens": 65,
+            "bm25_score": 4.691,
+            "snippet": "## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 1485000 | 86.4 |\n| ap-south-2 (Hyderabad) | 16"
+          },
+          {
+            "chunk_id": "vendor_sla_contract::s1",
+            "source_file": "vendor_sla_contract.docx",
+            "doc_format": "DOCX",
+            "section_title": "KaveriCloud AI \u2014 Master Enterprise SLA (FY26)",
+            "est_tokens": 50,
+            "bm25_score": 0.78,
+            "snippet": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers."
+          }
+        ],
+        "IGST 18% invoice payable NEFT": [
+          {
+            "chunk_id": "razorpay_gst_invoice::s1",
+            "source_file": "razorpay_gst_invoice.html",
+            "doc_format": "HTML",
+            "section_title": "Tax Invoice #INV-BLR-2026-0842",
+            "est_tokens": 125,
+            "bm25_score": 3.09,
+            "snippet": "# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n"
+          },
+          {
+            "chunk_id": "razorpay_gst_invoice::s0",
+            "source_file": "razorpay_gst_invoice.html",
+            "doc_format": "HTML",
+            "section_title": "razorpay_gst_invoice.html",
+            "est_tokens": 7,
+            "bm25_score": 0.822,
+            "snippet": "Print view optimized for IE11"
+          }
+        ],
+        "Hono edge gateway Zod payload Redis": [
+          {
+            "chunk_id": "redis_failover_postmortem::s3",
+            "source_file": "redis_failover_postmortem.html",
+            "doc_format": "HTML",
+            "section_title": "Action Items",
+            "est_tokens": 35,
+            "bm25_score": 6.137,
+            "snippet": "## Action Items\n\n* Enforce Zod payload caps (max 256 KB) at the Hono edge gateway.\n* Keep Redis maxclients alert threshold at 70% capacity."
+          },
+          {
+            "chunk_id": "edge_gateway_quota_policy::s1",
+            "source_file": "edge_gateway_quota_policy.docx",
+            "doc_format": "DOCX",
+            "section_title": "Edge Gateway Rate-Limit & Token Quota Policy",
+            "est_tokens": 36,
+            "bm25_score": 3.172,
+            "snippet": "# Edge Gateway Rate-Limit & Token Quota Policy\n\nAll external RAG API tenants authenticate via HMAC-SHA256 bearer keys at the Hono edge worker."
+          }
+        ]
+      },
+      "verified_hono_rpc_response": {
+        "ok": true,
+        "query": "DPDP Act PII tokenization Mumbai H100 spend",
+        "totalMatches": 3,
+        "packedTokens": 184,
+        "budgetRemainingTokens": 316,
+        "searchTimeUs": 138,
+        "citations": [
+          {
+            "chunkId": "vendor_sla_contract::s3",
+            "sourceFile": "vendor_sla_contract.docx",
+            "format": "DOCX",
+            "section": "2. Security & DPDP Act 2023 Guardrails",
+            "bm25Score": 7.954,
+            "tokens": 69,
+            "excerpt": "## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokeni"
+          },
+          {
+            "chunkId": "q3_saas_metrics::s2",
+            "sourceFile": "q3_saas_metrics.xlsx",
+            "format": "XLSX",
+            "section": "GPU_Infra_Spend",
+            "bm25Score": 7.901,
+            "tokens": 65,
+            "excerpt": "## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 148500"
+          },
+          {
+            "chunkId": "vendor_sla_contract::s1",
+            "sourceFile": "vendor_sla_contract.docx",
+            "format": "DOCX",
+            "section": "KaveriCloud AI \u2014 Master Enterprise SLA (FY26)",
+            "bm25Score": 1.887,
+            "tokens": 50,
+            "excerpt": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated "
+          }
+        ]
+      }
+    },
+    "arrow-fintech-recon": {
+      "combined_stars": 116249,
+      "kind": "recipe",
+      "category": "fast-data",
+      "recipe": "arrow-fintech-recon",
+      "stack": [
+        "pydantic/pydantic v2.14.4",
+        "pola-rs/polars v2.2.0",
+        "duckdb/duckdb v2.0.1"
+      ],
+      "python": "3.12.13",
+      "machine": "Darwin arm64",
+      "total_raw_webhooks": 100000,
+      "valid_events": 96666,
+      "quarantined_dlq_events": 3334,
+      "dlq_breakdown_by_field": {
+        "utr": 834,
+        "amount_inr": 2500
+      },
+      "stage_timings_ms": {
+        "stage1_pydantic_rust_validation_ms": 58.82,
+        "stage1_throughput_events_per_sec": 1700102,
+        "stage2_polars_lazy_window_ms": 23.81,
+        "stage3_duckdb_zero_copy_asof_ms": 8.53,
+        "anti_pattern_csv_handoff_ms": 57.79,
+        "zero_copy_handoff_speedup_x": 6.8,
+        "total_pipeline_e2e_ms": 91.16
+      },
+      "merchant_settlement_ledger": [
+        {
+          "merchant_id": "HYD_APOLLO_HIT",
+          "settled_txns": 16667,
+          "gross_lakhs_inr": 316.3,
+          "total_mdr_fee_inr": 113064.0,
+          "net_payout_lakhs_inr": 315.17,
+          "flagged_spikes": 33
+        },
+        {
+          "merchant_id": "DEL_ZOMATO_GGN",
+          "settled_txns": 16666,
+          "gross_lakhs_inr": 315.31,
+          "total_mdr_fee_inr": 112604.39,
+          "net_payout_lakhs_inr": 314.19,
+          "flagged_spikes": 33
+        },
+        {
+          "merchant_id": "BLR_ZEPTO_HSR",
+          "settled_txns": 15833,
+          "gross_lakhs_inr": 301.94,
+          "total_mdr_fee_inr": 90594.77,
+          "net_payout_lakhs_inr": 301.04,
+          "flagged_spikes": 32
+        },
+        {
+          "merchant_id": "MUM_RAZOR_BKC",
+          "settled_txns": 15834,
+          "gross_lakhs_inr": 299.29,
+          "total_mdr_fee_inr": 89822.63,
+          "net_payout_lakhs_inr": 298.39,
+          "flagged_spikes": 32
+        },
+        {
+          "merchant_id": "BLR_SWIGGY_KOR",
+          "settled_txns": 15833,
+          "gross_lakhs_inr": 299.07,
+          "total_mdr_fee_inr": 105362.82,
+          "net_payout_lakhs_inr": 298.01,
+          "flagged_spikes": 32
+        },
+        {
+          "merchant_id": "BLR_ATHER_IND",
+          "settled_txns": 15833,
+          "gross_lakhs_inr": 298.91,
+          "total_mdr_fee_inr": 89766.55,
+          "net_payout_lakhs_inr": 298.01,
+          "flagged_spikes": 31
+        }
+      ]
+    }
+  }
+}

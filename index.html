@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Try This Repo — 5-Minute Visual Guides &amp; Stack Recipes by Diya Bajaj</title>
+  <meta name="description" content="Hands-on, benchmarked 5-minute visual tutorials and multi-repo stack recipes for MarkItDown, DuckDB 2.0, Hono v5, Polars, and Pydantic v2 by Diya Bajaj." />
+  <meta property="og:title" content="Try This Repo — Field-Tested OSS Guides &amp; Stack Recipes" />
+  <meta property="og:description" content="Zero fake outputs. Every repo &amp; multi-tool recipe installed in an isolated sandbox, benchmarked locally, and explained visually in 5 minutes." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/" />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="./index.html" class="brand-mark">
+        <span class="brand-icon">&gt;_</span>
+        <span>Try This Repo</span>
+      </a>
+      <div class="nav-actions">
+        <a href="#stack-recipes" class="nav-link hide-mobile">Stack Recipes</a>
+        <a href="#deep-dives" class="nav-link hide-mobile">Single Tools</a>
+        <a href="#benchmarks" class="nav-link hide-mobile">Benchmarks</a>
+        <a href="https://diyu04.github.io/" target="_blank" rel="noopener" class="nav-link">Diya's Portfolio &nearr;</a>
+        <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-container">
+    <!-- Magazine Masthead -->
+    <section class="hub-hero">
+      <div class="eyebrow-pill">
+        <span class="pulse-dot"></span>
+        Issue #01 &middot; 100% Real Local Benchmarks &middot; Zero Mocked Outputs
+      </div>
+      <h1 class="hub-title">
+        Stop bookmarking repos.<br />
+        <span class="serif-accent" style="font-weight:400;">Actually build something wild in 5 minutes.</span>
+      </h1>
+      <p class="hub-subtitle">
+        Every week a shiny GitHub repo hits your feed. Instead of skimming READMEs, I install trending open-source tools in isolated sandboxes, wire them into real mini-projects &amp; multi-repo pipelines, and publish the exact timings, architecture diagrams, and gotchas that bit me.
+      </p>
+
+      <div class="proof-grid">
+        <div class="proof-card">
+          <div class="proof-num">355.7K+ &#9733;</div>
+          <div class="proof-label">Combined GitHub Stars Across 5 Tested Repos</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num">3 + 2</div>
+          <div class="proof-label">Single-Repo Deep Dives + Multi-Repo Stack Recipes</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num">8.6 ms</div>
+          <div class="proof-label">1,000,000 UPI Rows Queried in DuckDB 2.0 (67.8x vs Python)</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num">91.2 ms</div>
+          <div class="proof-label">100K Webhooks Validated + Enriched + ASOF Joined (0-Copy Arrow)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category & Format Filter Bar -->
+    <div class="filter-bar" aria-label="Filter tutorials">
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all" type="button">All Guides (5)</button>
+        <button class="filter-pill" data-filter="recipe" type="button">&#129513; Multi-Repo Recipes (2)</button>
+        <button class="filter-pill" data-filter="single" type="button">&#128269; Single-Tool Dives (3)</button>
+        <button class="filter-pill" data-filter="ai-docs" type="button">AI &amp; Docs</button>
+        <button class="filter-pill" data-filter="fast-data" type="button">Fast Data &amp; SQL</button>
+        <button class="filter-pill" data-filter="edge-web" type="button">Edge &amp; Typed Web</button>
+      </div>
+      <div class="search-box">
+        <input id="repo-search" class="search-input" type="search" placeholder="Search DuckDB, Arrow, BM25, Zod..." aria-label="Search tutorials" />
+      </div>
+    </div>
+
+    <p id="empty-filter-msg" hidden style="padding:2rem; text-align:center; color:var(--ink-muted); border:1px dashed var(--border); border-radius:var(--radius-md);">
+      No tutorials matched that filter. Try clearing the search box or clicking <strong>All Guides (5)</strong>.
+    </p>
+
+    <!-- SECTION 1: FLAGSHIP MULTI-REPO STACK RECIPES -->
+    <section id="stack-recipes" data-section-group="recipes" style="margin-bottom:2.6rem;">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <div>
+          <div class="block-kicker">Flagship Architecture Playbooks</div>
+          <h2 class="section-heading">Multi-Repo Stack Recipes</h2>
+        </div>
+        <span class="meta-chip">Where 3 great tools click together like LEGO</span>
+      </div>
+
+      <div class="recipes-grid">
+        <!-- Stack Recipe #1 -->
+        <a href="./guides/doc-rag-edge-stack.html" class="repo-card recipe-banner-card" data-category="recipe ai-docs edge-web">
+          <div class="card-top">
+            <span class="cat-badge cat-brand">&#129513; Stack Recipe #01 &middot; AI + SQL + Edge</span>
+            <span class="star-pill">284.2K Combined &#9733;</span>
+          </div>
+          <div class="stack-flow-chips">
+            <span class="stack-chip">MarkItDown v0.1.10</span>
+            <span class="stack-arrow">&rarr;</span>
+            <span class="stack-chip">DuckDB 2.0 FTS (BM25)</span>
+            <span class="stack-arrow">&rarr;</span>
+            <span class="stack-chip">Hono v5 + Zod RPC</span>
+          </div>
+          <h3 class="card-title">Zero-Cloud Document Search &amp; RAG API in 200ms Cold Start</h3>
+          <p class="card-hook">
+            Skip Pinecone and heavy microservices for internal docs. Convert messy <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>, and <code>.html</code> files into atomic Markdown chunks, index them with DuckDB's built-in Okapi BM25 + ZSTD Parquet, and serve token-budgeted citations behind a typed Hono RPC endpoint.
+          </p>
+          <div class="mini-bench">
+            <div class="mini-bench-head">
+              <span>Verified 3-Stage Pipeline</span>
+              <span style="color:var(--emerald);">-96.9% Index Size</span>
+            </div>
+            <div class="mini-bench-stat">133.9 KB Raw Docs &rarr; 4.1 KB Parquet &middot; 67,859 searches/s</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width:94%; background:linear-gradient(90deg, #D97706, #10B981, #6366F1);"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="read-meta">6 min visual recipe &middot; Interactive BM25 Demo</span>
+            <span class="card-cta">Explore Stack Recipe &rarr;</span>
+          </div>
+        </a>
+
+        <!-- Stack Recipe #2 -->
+        <a href="./guides/arrow-fintech-recon.html" class="repo-card recipe-banner-card" data-category="recipe fast-data">
+          <div class="card-top">
+            <span class="cat-badge cat-emerald">&#129513; Stack Recipe #02 &middot; Zero-Copy Lakehouse</span>
+            <span class="star-pill">116.2K Combined &#9733;</span>
+          </div>
+          <div class="stack-flow-chips">
+            <span class="stack-chip">Pydantic v2.14 (Rust)</span>
+            <span class="stack-arrow">&rarr;</span>
+            <span class="stack-chip">Polars v2.2 Lazy</span>
+            <span class="stack-arrow">&rarr;</span>
+            <span class="stack-chip">DuckDB 2.0 ASOF JOIN</span>
+          </div>
+          <h3 class="card-title">Polars + DuckDB Together: Zero-Copy Fintech Recon on 100K Webhooks</h3>
+          <p class="card-hook">
+            The internet argues "Polars OR DuckDB?" — staff engineers run both in the same Python process via Zero-Copy Apache Arrow. Watch Pydantic v2 quarantine malformed UPI webhooks at 1.7M/sec, Polars compute merchant z-score spikes, and DuckDB run an in-memory <code>ASOF JOIN</code> against dynamic RBI/MDR fee schedules in 8.5ms.
+          </p>
+          <div class="mini-bench">
+            <div class="mini-bench-head">
+              <span>Arrow C-Interface vs CSV Handoff</span>
+              <span style="color:var(--emerald);">6.8x Faster Handoff</span>
+            </div>
+            <div class="mini-bench-stat">100,000 Webhooks End-to-End in 91.16 ms (0 Bytes Disk I/O)</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width:91%; background:linear-gradient(90deg, #10B981, #0EA5E9);"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="read-meta">6 min visual recipe &middot; Live Handoff Race</span>
+            <span class="card-cta">Explore Stack Recipe &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SINGLE-REPO DEEP DIVES -->
+    <section id="deep-dives" data-section-group="singles">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <div>
+          <div class="block-kicker">Focused 5-Minute Fundamentals</div>
+          <h2 class="section-heading">Single-Repo Deep Dives</h2>
+        </div>
+        <span class="meta-chip">1 concrete "aha!" benchmark per tool</span>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Card 1: MarkItDown -->
+        <a href="./guides/markitdown.html" class="repo-card" data-category="single ai-docs">
+          <div class="card-top">
+            <span class="cat-badge cat-amber">AI &amp; Document Prep</span>
+            <span class="star-pill">&#9733; 205.7K &middot; v0.1.10</span>
+          </div>
+          <div class="card-repo-slug">microsoft/markitdown</div>
+          <h3 class="card-title">Turn Messy Office Docs into Clean LLM Markdown in 4 Lines</h3>
+          <p class="card-hook">
+            Stop feeding bloated HTML invoices and binary <code>.xlsx</code>/<code>.docx</code>/<code>.pptx</code> decks straight into chunkers. Convert all 4 offline in 124ms while preserving tables &amp; slide speaker notes.
+          </p>
+          <div class="mini-bench">
+            <div class="mini-bench-head">
+              <span>HTML GST Invoice Token Diet</span>
+              <span style="color:var(--amber);">-97.2% Tokens</span>
+            </div>
+            <div class="mini-bench-stat">4,830 raw tokens &rarr; 133 Markdown tokens</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width:97.2%; background:#D97706;"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="read-meta">5 min read &middot; Python</span>
+            <span class="card-cta">Try Guide &rarr;</span>
+          </div>
+        </a>
+
+        <!-- Card 2: DuckDB -->
+        <a href="./guides/duckdb.html" class="repo-card" data-category="single fast-data">
+          <div class="card-top">
+            <span class="cat-badge cat-emerald">Fast Data &amp; SQL</span>
+            <span class="star-pill">&#9733; 44.7K &middot; v2.0.1</span>
+          </div>
+          <div class="card-repo-slug">duckdb/duckdb</div>
+          <h3 class="card-title">Query 1,000,000 Indian UPI Rows in 8.6ms Without a Database Server</h3>
+          <p class="card-hook">
+            We raced pure Python loops, SQLite3, and DuckDB 2.0 on a 60.7 MB UPI transaction dataset. Columnar ZSTD Parquet + <code>QUALIFY</code> window SQL won by a landslide.
+          </p>
+          <div class="mini-bench">
+            <div class="mini-bench-head">
+              <span>1M-Row Analytical Rollup</span>
+              <span style="color:var(--emerald);">67.8x vs Python</span>
+            </div>
+            <div class="mini-bench-stat">8.6 ms DuckDB Parquet vs 1,377 ms SQLite E2E</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width:96%; background:#059669;"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="read-meta">5 min read &middot; SQL / Python</span>
+            <span class="card-cta">Try Guide &rarr;</span>
+          </div>
+        </a>
+
+        <!-- Card 3: Hono -->
+        <a href="./guides/hono.html" class="repo-card" data-category="single edge-web">
+          <div class="card-top">
+            <span class="cat-badge cat-indigo">Edge &amp; Typed Web</span>
+            <span class="star-pill">&#9733; 33.8K &middot; v5.0.7</span>
+          </div>
+          <div class="card-repo-slug">honojs/hono</div>
+          <h3 class="card-title">End-to-End Typed Edge APIs in 49 Lines (Zero Codegen, 374K req/s)</h3>
+          <p class="card-hook">
+            Express doesn't speak TypeScript or Web Standards. Hono v5 gives you Zod input guardrails + tRPC-style autocomplete via <code>hc&lt;AppType&gt;</code> over plain REST HTTP.
+          </p>
+          <div class="mini-bench">
+            <div class="mini-bench-head">
+              <span>10,000 Web Request Benchmark</span>
+              <span style="color:var(--indigo);">9.1 &micro;s p50</span>
+            </div>
+            <div class="mini-bench-stat">95,599 Zod-validated POSTs/sec &middot; 0 open ports</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width:92%; background:#4F46E5;"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="read-meta">5 min read &middot; TypeScript</span>
+            <span class="card-cta">Try Guide &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 3: VERIFIED BENCHMARK SUMMARY TABLE -->
+    <section id="benchmarks" class="hub-section">
+      <div class="block-kicker">Reproducible Engineering Proof</div>
+      <h2 class="section-heading">All 5 Local Runs at a Glance</h2>
+      <p class="section-sub">
+        Every number on this site comes directly from isolated <code>uv</code> virtualenvs and <code>npm</code> sandboxes inside <code>examples/</code> on Apple Silicon (<code>Darwin arm64</code>, Python 3.12.13, Node v26.15.0). Clone the repo and re-run any benchmark in under 30 seconds.
+      </p>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Guide / Recipe</th>
+              <th>Repos Tested</th>
+              <th>Workload</th>
+              <th>Headline Result</th>
+              <th>Source Folder</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="./guides/doc-rag-edge-stack.html" style="font-weight:700; color:var(--brand);">Recipe #1: Zero-Cloud Doc RAG</a></td>
+              <td class="mono" style="font-size:0.79rem;">MarkItDown + DuckDB + Hono</td>
+              <td>6 Office/HTML docs &rarr; 16 BM25 chunks &rarr; Typed API</td>
+              <td class="mono"><strong>200.76 ms</strong> cold build &middot; <strong>67.8k</strong> req/s</td>
+              <td class="mono" style="font-size:0.78rem;">examples/recipes/doc-rag-edge-stack/</td>
+            </tr>
+            <tr>
+              <td><a href="./guides/arrow-fintech-recon.html" style="font-weight:700; color:var(--emerald);">Recipe #2: Arrow Fintech Recon</a></td>
+              <td class="mono" style="font-size:0.79rem;">Pydantic v2 + Polars + DuckDB</td>
+              <td>100,000 raw UPI webhooks + MDR <code>ASOF JOIN</code></td>
+              <td class="mono"><strong>91.16 ms</strong> E2E &middot; <strong>6.8x</strong> faster Arrow handoff</td>
+              <td class="mono" style="font-size:0.78rem;">examples/recipes/arrow-fintech-recon/</td>
+            </tr>
+            <tr>
+              <td><a href="./guides/markitdown.html" style="font-weight:700;">MarkItDown Deep Dive</a></td>
+              <td class="mono" style="font-size:0.79rem;">microsoft/markitdown v0.1.10</td>
+              <td><code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>, bloated <code>.html</code></td>
+              <td class="mono"><strong>96.4 KB &rarr; 2.47 KB</strong> (-97.4%) in <strong>124 ms</strong></td>
+              <td class="mono" style="font-size:0.78rem;">examples/markitdown/</td>
+            </tr>
+            <tr>
+              <td><a href="./guides/duckdb.html" style="font-weight:700;">DuckDB 2.0 Deep Dive</a></td>
+              <td class="mono" style="font-size:0.79rem;">duckdb/duckdb v2.0.1</td>
+              <td>1,000,000 UPI rows (60.7 MB CSV vs 6.3 MB Parquet)</td>
+              <td class="mono"><strong>8.6 ms</strong> query (<strong>67.8x</strong> vs Python, <strong>160x</strong> vs SQLite)</td>
+              <td class="mono" style="font-size:0.78rem;">examples/duckdb/</td>
+            </tr>
+            <tr>
+              <td><a href="./guides/hono.html" style="font-weight:700;">Hono v5 Deep Dive</a></td>
+              <td class="mono" style="font-size:0.79rem;">honojs/hono v5.0.7</td>
+              <td>10,000 Web <code>Request</code> cycles + Zod + <code>hc</code> RPC</td>
+              <td class="mono"><strong>374,964</strong> GET/s &middot; <strong>95,599</strong> Zod POST/s</td>
+              <td class="mono" style="font-size:0.78rem;">examples/hono/</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:var(--ink);">Try This Repo</strong> &mdash; Built, benchmarked &amp; written by <strong>Diya Bajaj</strong> in Bengaluru.
+      </div>
+      <div class="footer-links">
+        <a href="https://diyu04.github.io/" target="_blank" rel="noopener">Portfolio Hub</a>
+        <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">GitHub (@Diyu04)</a>
+        <a href="https://www.linkedin.com/in/diya-bajaj-740839261/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:diyabajaj04@gmail.com">diyabajaj04@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>

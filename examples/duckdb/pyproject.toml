@@ -1,0 +1,8 @@
+[project]
+name = "try-duckdb"
+version = "0.1.0"
+description = "Hands-on DuckDB 1,000,000-row UPI analytics benchmark vs Python & SQLite"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.2.0",
+]

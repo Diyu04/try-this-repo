@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Recipe #2: Pydantic v2 + Polars + DuckDB Zero-Copy Recon — Try This Repo</title>
+  <meta name="description" content="Multi-repo fintech data engineering recipe: combine Pydantic v2, Polars Lazy DataFrames, and DuckDB 2.0 ASOF JOIN via Zero-Copy Apache Arrow on 100,000 webhooks in 91ms." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="brand-mark">
+        <span class="brand-icon">&larr;</span>
+        <span>Try This Repo</span>
+      </a>
+      <div class="nav-actions">
+        <a href="../index.html#stack-recipes" class="nav-link hide-mobile">Stack Recipes</a>
+        <a href="./doc-rag-edge-stack.html" class="nav-link">&larr; Prev Recipe: Doc RAG</a>
+        <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <article class="guide-container">
+    <header class="guide-header">
+      <div class="guide-meta-row">
+        <span class="cat-badge cat-emerald">&#129513; Multi-Repo Stack Recipe #02</span>
+        <span class="meta-chip">Pydantic v2.14 + Polars v2.2 + DuckDB v2.0</span>
+        <span class="meta-chip">6 min read</span>
+        <span class="meta-chip">116.2K Combined &#9733;</span>
+      </div>
+      <h1 class="guide-title">
+        Stop Arguing "Polars vs DuckDB": Run Both via Zero-Copy Arrow on 100K Webhooks in 91ms
+      </h1>
+      <p class="guide-lead">
+        Data Twitter loves pitting Polars against DuckDB like a cage match. In real fintech &amp; ML systems, they are <strong>best friends sharing the exact same RAM buffers via Apache Arrow</strong>&mdash;especially when guarded at the door by Rust-powered <strong>Pydantic v2</strong>.
+      </p>
+      <nav class="toc-pills" aria-label="Article sections">
+        <a href="#why-care" class="toc-pill">1. Why Use All 3?</a>
+        <a href="#pipeline-svg" class="toc-pill">2. Zero-Copy Arrow SVG</a>
+        <a href="#code-walkthrough" class="toc-pill">3. The 3-Repo Pipeline</a>
+        <a href="#live-handoff" class="toc-pill">4. Zero-Copy vs CSV Race</a>
+        <a href="#gotchas" class="toc-pill">5. 3 Integration Gotchas</a>
+      </nav>
+    </header>
+
+    <!-- 1. WHY CARE IN 15 SECONDS -->
+    <section id="why-care" class="guide-block">
+      <div class="why-care-box" style="border-left-color:var(--emerald);">
+        <div class="block-kicker" style="color:var(--emerald);">Why Care in 15 Seconds</div>
+        <h2 class="guide-h2" style="margin-bottom:0.4rem;">Each tool solves the exact slice where the other two feel awkward.</h2>
+        <p class="guide-p" style="margin-bottom:0;">
+          Imagine reconciling 100,000 raw UPI settlement webhooks where ~3.3% have corrupted UTRs or negative amounts, flagging per-merchant z-score velocity bursts, and matching every payment to an intraday MDR fee schedule that changes mid-afternoon:
+        </p>
+        <div class="why-grid">
+          <div class="why-point">
+            <strong>1. Pydantic v2 (<code>58.8 ms</code>)</strong>
+            Validates <code>1.70M</code> webhooks/sec in Rust, routing <code>3,334</code> bad events cleanly to a Dead-Letter Queue before they poison batch jobs.
+          </div>
+          <div class="why-point">
+            <strong>2. Polars Lazy (<code>23.8 ms</code>)</strong>
+            Expresses composable per-merchant window z-scores (<code>.over("merchant_id")</code>) far cleaner than deeply nested SQL CTEs.
+          </div>
+          <div class="why-point">
+            <strong>3. DuckDB 2.0 (<code>8.5 ms</code>)</strong>
+            Queries the Python variable <code>enriched_df</code> <strong>in-place (0 bytes copied!)</strong> to run a temporal SQL <code>ASOF JOIN</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MULTI-STAGE ZERO-COPY PIPELINE SVG -->
+    <section id="pipeline-svg" class="guide-block">
+      <div class="block-kicker">Zero-Copy Memory Architecture</div>
+      <h2 class="guide-h2">How Arrow C Data Interface Connects Polars &amp; DuckDB</h2>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 840 255" role="img" aria-label="Pydantic v2 to Polars to DuckDB Zero-Copy Arrow pipeline" style="width:100%; display:block;">
+          <defs>
+            <marker id="arrow-r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)" />
+            </marker>
+          </defs>
+
+          <!-- Stage 1: Pydantic v2 -->
+          <rect x="14" y="24" width="240" height="156" rx="14" fill="var(--svg-node)" stroke="var(--amber)" stroke-width="2"/>
+          <text x="30" y="50" fill="var(--amber)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 1 · PYDANTIC v2.14.4</text>
+          <text x="30" y="73" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Rust Boundary Guard</text>
+          <text x="30" y="96" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">100,000 raw JSON dicts</text>
+          <text x="30" y="116" fill="var(--emerald)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">&rarr; 96,666 clean rows</text>
+          <text x="30" y="135" fill="var(--danger)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">&rarr; 3,334 routed to DLQ</text>
+          <text x="30" y="163" fill="var(--amber)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">58.82 ms (1.70M ev/sec)</text>
+
+          <line x1="254" y1="102" x2="290" y2="102" stroke="var(--svg-arrow)" stroke-width="2" marker-end="url(#arrow-r2)"/>
+
+          <!-- Stage 2: Polars -->
+          <rect x="296" y="24" width="242" height="156" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
+          <text x="312" y="50" fill="var(--indigo)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 2 · POLARS v2.2.0</text>
+          <text x="312" y="73" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Lazy Feature Expressions</text>
+          <text x="312" y="96" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">.mean().over('merchant_id')</text>
+          <text x="312" y="115" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">velocity_zscore &gt;= 4.5</text>
+          <text x="312" y="135" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Outputs Arrow memory buffers</text>
+          <text x="312" y="163" fill="var(--indigo)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">23.81 ms (Rust Rayon)</text>
+
+          <!-- Zero-Copy Pointer Bridge -->
+          <line x1="538" y1="102" x2="582" y2="102" stroke="var(--emerald)" stroke-width="2.6" marker-end="url(#arrow-r2)"/>
+          <text x="560" y="90" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">0-COPY</text>
+
+          <!-- Stage 3: DuckDB ASOF JOIN -->
+          <rect x="588" y="24" width="238" height="156" rx="14" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="2"/>
+          <text x="604" y="50" fill="var(--emerald)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 3 · DUCKDB v2.0.1</text>
+          <text x="604" y="73" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Temporal ASOF JOIN</text>
+          <text x="604" y="96" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">FROM enriched_df AS e</text>
+          <text x="604" y="115" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">ASOF JOIN mdr_schedule_df</text>
+          <text x="604" y="135" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Matches exact intraday MDR rate</text>
+          <text x="604" y="163" fill="var(--emerald)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">8.53 ms (6.8x vs CSV copy!)</text>
+
+          <!-- Bottom Banner -->
+          <rect x="140" y="198" width="560" height="38" rx="10" fill="var(--svg-node)" stroke="var(--border-strong)"/>
+          <text x="420" y="222" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">Shared Apache Arrow Pointers in RAM &mdash; 0 Bytes Written to Disk &middot; 91.16 ms Total</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. STEP-BY-STEP CODE -->
+    <section id="code-walkthrough" class="guide-block">
+      <div class="block-kicker">Runnable Pipeline Code</div>
+      <h2 class="guide-h2">The 3-Stage Zero-Copy Handoff in Python</h2>
+
+      <div class="code-window">
+        <div class="code-bar">
+          <div class="code-bar-left">
+            <span class="win-dots"><span></span><span></span><span></span></span>
+            <span class="code-filename">terminal &mdash; isolated uv sandbox</span>
+          </div>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre class="code-pre"><code>cd examples/recipes/arrow-fintech-recon
+uv run run_recon.py</code></pre>
+      </div>
+
+      <div class="code-window">
+        <div class="code-bar">
+          <div class="code-bar-left">
+            <span class="win-dots"><span></span><span></span><span></span></span>
+            <span class="code-filename">examples/recipes/arrow-fintech-recon/run_recon.py (core pattern)</span>
+          </div>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre class="code-pre"><code><span class="tok-cm"># 1. Pydantic v2 Rust validator quarantines malformed partner webhooks</span>
+<span class="tok-kw">class</span> <span class="tok-ty">UpiSettlementWebhook</span>(<span class="tok-ty">BaseModel</span>):
+    utr: <span class="tok-ty">Annotated</span>[<span class="tok-ty">str</span>, <span class="tok-fn">StringConstraints</span>(pattern=<span class="tok-str">r"^UTR\d{9}$"</span>)]
+    merchant_id: <span class="tok-ty">str</span>
+    psp_network: <span class="tok-ty">Annotated</span>[<span class="tok-ty">str</span>, <span class="tok-fn">StringConstraints</span>(pattern=<span class="tok-str">r"^(PhonePe|GPay|Paytm|CRED)$"</span>)]
+    amount_inr: <span class="tok-ty">PositiveFloat</span> = <span class="tok-fn">Field</span>(le=<span class="tok-num">200_000.0</span>)
+    event_epoch_s: <span class="tok-ty">int</span>
+
+<span class="tok-cm"># 2. Polars Lazy expressions compute per-merchant anomaly z-scores</span>
+enriched_df = (
+    pl.<span class="tok-fn">DataFrame</span>(clean_rows).<span class="tok-fn">lazy</span>()
+    .<span class="tok-fn">with_columns</span>(pl.<span class="tok-fn">from_epoch</span>(<span class="tok-str">"event_epoch_s"</span>, time_unit=<span class="tok-str">"s"</span>).dt.<span class="tok-fn">replace_time_zone</span>(<span class="tok-str">"UTC"</span>).<span class="tok-fn">alias</span>(<span class="tok-str">"event_ts"</span>))
+    .<span class="tok-fn">with_columns</span>([
+        ((pl.<span class="tok-fn">col</span>(<span class="tok-str">"amount_inr"</span>) - pl.<span class="tok-fn">col</span>(<span class="tok-str">"amount_inr"</span>).<span class="tok-fn">mean</span>().<span class="tok-fn">over</span>(<span class="tok-str">"merchant_id"</span>))
+         / pl.<span class="tok-fn">col</span>(<span class="tok-str">"amount_inr"</span>).<span class="tok-fn">std</span>().<span class="tok-fn">over</span>(<span class="tok-str">"merchant_id"</span>)).<span class="tok-fn">alias</span>(<span class="tok-str">"velocity_zscore"</span>)
+    ])
+    .<span class="tok-fn">with_columns</span>((pl.<span class="tok-fn">col</span>(<span class="tok-str">"velocity_zscore"</span>) &gt;= <span class="tok-num">4.5</span>).<span class="tok-fn">alias</span>(<span class="tok-str">"is_anomaly_spike"</span>))
+    .<span class="tok-fn">collect</span>()
+)
+
+<span class="tok-cm"># 3. DuckDB queries `enriched_df` &amp; `mdr_schedule_df` directly via Zero-Copy Arrow!</span>
+ledger = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
+    SELECT e.merchant_id, COUNT(*) AS settled_txns,
+           ROUND(SUM(e.amount_inr * (1.0 - m.mdr_rate)) / 1e5, 2) AS net_payout_lakhs_inr,
+           COUNT(*) FILTER (WHERE e.is_anomaly_spike) AS flagged_spikes
+    FROM enriched_df AS e
+    ASOF JOIN mdr_schedule_df AS m
+      ON e.psp_network = m.psp_network AND e.event_ts &gt;= m.effective_ts
+    GROUP BY e.merchant_id ORDER BY net_payout_lakhs_inr DESC;
+"""</span>).<span class="tok-fn">fetchall</span>()</code></pre>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE ZERO-COPY VS CSV HANDOFF RACE + VERIFIED LEDGER -->
+    <section id="live-handoff" class="guide-block">
+      <div class="block-kicker">Verified Handoff Benchmark</div>
+      <h2 class="guide-h2">Zero-Copy Arrow Pointer vs Naive CSV Handoff</h2>
+      <p class="guide-p">
+        Beginners glue Python tools together by writing intermediate <code>handoff.csv</code> files to disk. Toggle between the two handoff modes below to see how passing Polars' Arrow memory pointer straight to DuckDB cuts Stage 3 time from <strong>57.79 ms down to 8.53 ms (6.8x faster)</strong>:
+      </p>
+
+      <div id="arrow-handoff-demo" class="playground-card">
+        <div class="tab-strip">
+          <button class="tab-btn active" data-arrow-mode="zerocopy" type="button">Zero-Copy Arrow Handoff (91.16 ms Total)</button>
+          <button class="tab-btn" data-arrow-mode="csv" type="button">Anti-Pattern: Intermediate CSV Handoff (140.42 ms Total)</button>
+        </div>
+        <p id="arrow-mode-note" style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 0.8rem;"></p>
+        <div id="arrow-bars-wrap" class="bench-list"></div>
+      </div>
+
+      <div class="table-scroll" style="margin-top:1.25rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Merchant Account</th>
+              <th>Settled Txns</th>
+              <th>Gross Volume</th>
+              <th>Dynamic MDR Fee</th>
+              <th>Net Payout</th>
+              <th>Velocity Spikes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>HYD_APOLLO_HIT</strong></td>
+              <td class="mono">16,667</td>
+              <td class="mono">&#8377;316.30 L</td>
+              <td class="mono">&#8377;1,13,064.00</td>
+              <td class="mono"><strong>&#8377;315.17 L</strong></td>
+              <td class="mono" style="color:var(--amber);">33 flagged</td>
+            </tr>
+            <tr>
+              <td><strong>BLR_ZEPTO_HSR</strong></td>
+              <td class="mono">15,833</td>
+              <td class="mono">&#8377;301.94 L</td>
+              <td class="mono">&#8377;90,594.77</td>
+              <td class="mono"><strong>&#8377;301.04 L</strong></td>
+              <td class="mono" style="color:var(--amber);">32 flagged</td>
+            </tr>
+            <tr>
+              <td><strong>MUM_RAZOR_BKC</strong></td>
+              <td class="mono">15,834</td>
+              <td class="mono">&#8377;299.29 L</td>
+              <td class="mono">&#8377;89,822.63</td>
+              <td class="mono"><strong>&#8377;298.39 L</strong></td>
+              <td class="mono" style="color:var(--amber);">32 flagged</td>
+            </tr>
+            <tr>
+              <td><strong>BLR_SWIGGY_KOR</strong></td>
+              <td class="mono">15,833</td>
+              <td class="mono">&#8377;299.07 L</td>
+              <td class="mono">&#8377;1,05,362.82</td>
+              <td class="mono"><strong>&#8377;298.01 L</strong></td>
+              <td class="mono" style="color:var(--amber);">32 flagged</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 3 GOTCHAS + DECISION GUIDE -->
+    <section id="gotchas" class="guide-block">
+      <div class="block-kicker">Integration Lessons</div>
+      <h2 class="guide-h2">3 Gotchas When Wiring Pydantic + Polars + DuckDB</h2>
+      <div class="gotchas-grid">
+        <div class="gotcha-card">
+          <div class="gotcha-num">GOTCHA #01 &middot; PYARROW BRIDGE</div>
+          <h3 class="gotcha-title">Install <code>pyarrow</code> explicitly in your venv</h3>
+          <p class="gotcha-desc">
+            Neither Polars nor DuckDB pulls <code>pyarrow</code> as a mandatory dependency, yet DuckDB's Python relational scanner uses PyArrow/Arrow capsules to inspect <code>pl.DataFrame</code> variables zero-copy!
+          </p>
+        </div>
+        <div class="gotcha-card">
+          <div class="gotcha-num">GOTCHA #02 &middot; TIMEZONE ALIGNMENT</div>
+          <h3 class="gotcha-title">Match UTC timezone awareness before <code>ASOF JOIN</code></h3>
+          <p class="gotcha-desc">
+            Joining a naive <code>TIMESTAMP</code> column against a timezone-aware <code>TIMESTAMPTZ</code> (`UTC`) schedule can silently shift comparisons by local IST (+05:30). Standardize both to explicit UTC in Polars!
+          </p>
+        </div>
+        <div class="gotcha-card">
+          <div class="gotcha-num">GOTCHA #03 &middot; PYDANTIC HOT LOOP</div>
+          <h3 class="gotcha-title">Bind <code>Model.model_validate</code> outside the loop</h3>
+          <p class="gotcha-desc">
+            If quarantining per-item DLQ errors in a 100k loop, hoist <code>validate = UpiSettlementWebhook.model_validate</code> once outside the loop (or use <code>TypeAdapter(list[Model])</code> when all-or-nothing validation suffices).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-block">
+      <div class="block-kicker">Architecture Fit</div>
+      <h2 class="guide-h2">When to Use This 3-Repo Lakehouse Pattern</h2>
+      <div class="decision-grid">
+        <div class="decision-card good">
+          <h3 class="decision-title" style="color:var(--emerald);">&#10003; Ideal for&hellip;</h3>
+          <ul class="decision-list">
+            <li>Payment settlement reconciliation, order-book / FX temporal joins (<code>ASOF JOIN</code>), IoT sensor validation, and ML feature pipelines up to tens of millions of rows per batch.</li>
+            <li>Replacing heavyweight PySpark / JVM clusters on single-node 32 GB VMs at 1/10th the cloud cost.</li>
+          </ul>
+        </div>
+        <div class="decision-card skip">
+          <h3 class="decision-title" style="color:var(--danger);">&#10005; Pick Flink / Kafka Streams when&hellip;</h3>
+          <ul class="decision-list">
+            <li>You require sub-10ms stateful event-by-event streaming across multi-terabyte partitioned state stores spanning dozens of machines.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="guide-pager" aria-label="Pagination">
+      <a href="./doc-rag-edge-stack.html" class="pager-link">
+        <span class="pager-kicker">&larr; Previous Stack Recipe</span>
+        <span class="pager-title">MarkItDown + DuckDB + Hono RAG API</span>
+      </a>
+      <a href="../index.html" class="pager-link" style="text-align:right;">
+        <span class="pager-kicker">Back to Hub &rarr;</span>
+        <span class="pager-title">Explore All 5 Guides &amp; Benchmarks</span>
+      </a>
+    </nav>
+  </article>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Stack Recipe #2</div>
+      <div class="footer-links">
+        <a href="../index.html">Hub</a>
+        <a href="./doc-rag-edge-stack.html">Stack Recipe #1</a>
+        <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.ARROW_RECON_MODES = {
+      zerocopy: {
+        note: "Zero-Copy Arrow Pointer (`FROM enriched_df`): 0 bytes serialized to disk, 91.16 ms total end-to-end!",
+        stages: [
+          { label: "Stage 1 · Pydantic v2.14 Rust Validation + DLQ (100K webhooks)", ms: 58.82, color: "#D97706", tag: "1.70M ev/s", tagColor: "var(--amber)" },
+          { label: "Stage 2 · Polars v2.2 Lazy Merchant Z-Score Expressions", ms: 23.81, color: "#6366F1", tag: "", tagColor: "" },
+          { label: "Stage 3 · DuckDB 2.0 Zero-Copy Arrow ASOF JOIN", ms: 8.53, color: "#10B981", tag: "6.8x faster handoff!", tagColor: "var(--emerald)" }
+        ]
+      },
+      csv: {
+        note: "Anti-Pattern (`write_csv` -> `read_csv`): Formatting & re-parsing floats/timestamps burns 57.79 ms on Stage 3 alone!",
+        stages: [
+          { label: "Stage 1 · Pydantic v2.14 Rust Validation + DLQ (100K webhooks)", ms: 58.82, color: "#D97706", tag: "", tagColor: "" },
+          { label: "Stage 2 · Polars v2.2 Lazy Merchant Z-Score Expressions", ms: 23.81, color: "#6366F1", tag: "", tagColor: "" },
+          { label: "Stage 3 · Write CSV + DuckDB read_csv() ASOF JOIN", ms: 57.79, color: "#EF4444", tag: "6.8x slower", tagColor: "var(--danger)" }
+        ]
+      }
+    };
+  </script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

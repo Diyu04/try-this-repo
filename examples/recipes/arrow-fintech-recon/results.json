@@ -1,0 +1,76 @@
+{
+  "recipe": "arrow-fintech-recon",
+  "stack": [
+    "pydantic/pydantic v2.14.4",
+    "pola-rs/polars v2.2.0",
+    "duckdb/duckdb v2.0.1"
+  ],
+  "python": "3.12.13",
+  "machine": "Darwin arm64",
+  "total_raw_webhooks": 100000,
+  "valid_events": 96666,
+  "quarantined_dlq_events": 3334,
+  "dlq_breakdown_by_field": {
+    "utr": 834,
+    "amount_inr": 2500
+  },
+  "stage_timings_ms": {
+    "stage1_pydantic_rust_validation_ms": 58.82,
+    "stage1_throughput_events_per_sec": 1700102,
+    "stage2_polars_lazy_window_ms": 23.81,
+    "stage3_duckdb_zero_copy_asof_ms": 8.53,
+    "anti_pattern_csv_handoff_ms": 57.79,
+    "zero_copy_handoff_speedup_x": 6.8,
+    "total_pipeline_e2e_ms": 91.16
+  },
+  "merchant_settlement_ledger": [
+    {
+      "merchant_id": "HYD_APOLLO_HIT",
+      "settled_txns": 16667,
+      "gross_lakhs_inr": 316.3,
+      "total_mdr_fee_inr": 113064.0,
+      "net_payout_lakhs_inr": 315.17,
+      "flagged_spikes": 33
+    },
+    {
+      "merchant_id": "DEL_ZOMATO_GGN",
+      "settled_txns": 16666,
+      "gross_lakhs_inr": 315.31,
+      "total_mdr_fee_inr": 112604.39,
+      "net_payout_lakhs_inr": 314.19,
+      "flagged_spikes": 33
+    },
+    {
+      "merchant_id": "BLR_ZEPTO_HSR",
+      "settled_txns": 15833,
+      "gross_lakhs_inr": 301.94,
+      "total_mdr_fee_inr": 90594.77,
+      "net_payout_lakhs_inr": 301.04,
+      "flagged_spikes": 32
+    },
+    {
+      "merchant_id": "MUM_RAZOR_BKC",
+      "settled_txns": 15834,
+      "gross_lakhs_inr": 299.29,
+      "total_mdr_fee_inr": 89822.63,
+      "net_payout_lakhs_inr": 298.39,
+      "flagged_spikes": 32
+    },
+    {
+      "merchant_id": "BLR_SWIGGY_KOR",
+      "settled_txns": 15833,
+      "gross_lakhs_inr": 299.07,
+      "total_mdr_fee_inr": 105362.82,
+      "net_payout_lakhs_inr": 298.01,
+      "flagged_spikes": 32
+    },
+    {
+      "merchant_id": "BLR_ATHER_IND",
+      "settled_txns": 15833,
+      "gross_lakhs_inr": 298.91,
+      "total_mdr_fee_inr": 89766.55,
+      "net_payout_lakhs_inr": 298.01,
+      "flagged_spikes": 31
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Python isolated environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node isolated environments
+node_modules/
+npm-debug.log*
+
+# Generated large benchmark fixtures & temporary binaries
+**/sample_docs/
+**/data_tmp/
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.csv
+
+# Playwright / QA scratch artifacts
+.qa-screenshots/
+.qa-playwright/
+playwright-report/
+test-results/
+
+# OS files
+.DS_Store
+Thumbs.db

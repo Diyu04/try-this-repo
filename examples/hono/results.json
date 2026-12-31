@@ -1,0 +1,43 @@
+{
+  "tool": "honojs/hono",
+  "version": "5.0.7",
+  "node": "v26.15.0",
+  "machine": "Darwin arm64",
+  "app_lines_of_code": 49,
+  "iterations": 10000,
+  "get_models_benchmark": {
+    "total_ms": 26.67,
+    "req_per_sec": 374964,
+    "avg_us": 2.7
+  },
+  "post_zod_rpc_benchmark": {
+    "total_ms": 104.6,
+    "req_per_sec": 95599,
+    "avg_us": 10.5,
+    "p50_us": 9.1,
+    "p99_us": 28.5
+  },
+  "verified_rpc_response": {
+    "ok": true,
+    "model": "gemini-2.5-flash",
+    "fitsContext": true,
+    "monthlyRequests": 250000,
+    "estimatedMonthlyInr": 15000,
+    "routingTier": "pay-as-you-go"
+  },
+  "verified_zod_400_sample": {
+    "status": 400,
+    "success": false,
+    "firstIssue": {
+      "code": "too_small",
+      "minimum": 1,
+      "type": "number",
+      "inclusive": true,
+      "exact": false,
+      "message": "Number must be greater than or equal to 1",
+      "path": [
+        "promptTokens"
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "tool": "duckdb/duckdb",
+  "version": "2.0.1",
+  "python": "3.12.13",
+  "machine": "Darwin arm64",
+  "rows": 1000000,
+  "csv_size_mb": 60.71,
+  "parquet_size_mb": 6.32,
+  "storage_compression_x": 9.6,
+  "benchmarks_ms": {
+    "sqlite_load_plus_query_ms": 1377.0,
+    "python_csv_loop_ms": 582.1,
+    "sqlite_warm_query_only_ms": 417.0,
+    "duckdb_direct_csv_ms": 35.3,
+    "duckdb_parquet_window_ms": 8.6
+  },
+  "speedups": {
+    "vs_python_csv_x": 67.8,
+    "vs_sqlite_end_to_end_x": 160.4,
+    "vs_sqlite_warm_query_x": 48.6
+  },
+  "corridor_leaders": [
+    {
+      "corridor": "Mumbai-BKC",
+      "top_psp": "PhonePe",
+      "ok_txns": 31437,
+      "gmv_crores": 7.7,
+      "avg_ticket_inr": 2450.04,
+      "p95_latency_ms": 692,
+      "corridor_rank": 1
+    },
+    {
+      "corridor": "Bengaluru-Indiranagar",
+      "top_psp": "Paytm",
+      "ok_txns": 31426,
+      "gmv_crores": 7.69,
+      "avg_ticket_inr": 2447.31,
+      "p95_latency_ms": 692,
+      "corridor_rank": 1
+    },
+    {
+      "corridor": "Hyderabad-Hitech",
+      "top_psp": "PhonePe",
+      "ok_txns": 31323,
+      "gmv_crores": 7.65,
+      "avg_ticket_inr": 2442.45,
+      "p95_latency_ms": 692,
+      "corridor_rank": 1
+    },
+    {
+      "corridor": "Delhi-NCR",
+      "top_psp": "Paytm",
+      "ok_txns": 31033,
+      "gmv_crores": 7.65,
+      "avg_ticket_inr": 2464.98,
+      "p95_latency_ms": 691,
+      "corridor_rank": 1
+    },
+    {
+      "corridor": "Chennai-OMR",
+      "top_psp": "GPay",
+      "ok_txns": 30892,
+      "gmv_crores": 7.61,
+      "avg_ticket_inr": 2461.99,
+      "p95_latency_ms": 692,
+      "corridor_rank": 1
+    },
+    {
+      "corridor": "Bengaluru-HSR",
+      "top_psp": "CRED",
+      "ok_txns": 30905,
+      "gmv_crores": 7.58,
+      "avg_ticket_inr": 2454.23,
+      "p95_latency_ms": 692,
+      "corridor_rank": 1
+    }
+  ]
+}

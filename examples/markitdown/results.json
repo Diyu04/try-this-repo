@@ -1,0 +1,56 @@
+{
+  "tool": "microsoft/markitdown",
+  "version": "0.1.10",
+  "python": "3.12.13",
+  "machine": "Darwin arm64",
+  "files_converted": 4,
+  "total_latency_ms": 124.07,
+  "total_raw_bytes": 96440,
+  "total_markdown_bytes": 2471,
+  "overall_byte_reduction_pct": 97.4,
+  "html_raw_est_tokens": 4830,
+  "html_clean_est_tokens": 133,
+  "html_token_savings_pct": 97.2,
+  "files": [
+    {
+      "file": "q3_saas_metrics.xlsx",
+      "format": "XLSX",
+      "raw_bytes": 5742,
+      "markdown_bytes": 524,
+      "est_llm_tokens": 131,
+      "size_reduction_pct": 90.9,
+      "latency_ms": 10.74,
+      "markdown_preview": "## ARR_By_Tier\n| Plan Tier | Active Orgs | ACV (INR Lakhs) | Net Dollar Retention | CAC Payback (Mo) |\n| --- | --- | --- | --- | --- |\n| Enterprise AI | 42 | 38.5 | 134% | 7.2 |\n| Growth RAG | 185 | 9.4 | 118% | 5.1 |\n| Self-Serve Dev | 910 | 1.2 | 104% | 2.4 |\n\n## GPU_Infra_Spend\n| Cluster Region | Instance Pool | Monthly Hours | Spend (INR) | Avg Util % |\n| --- | --- | --- | --- | --- |\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 | 1485000 | 86.4 |\n| ap-south-2 (Hyderabad) | 16x L40S Inference | 1440 | 920000 | 79.1 |"
+    },
+    {
+      "file": "vendor_sla_contract.docx",
+      "format": "DOCX",
+      "raw_bytes": 37265,
+      "markdown_bytes": 803,
+      "est_llm_tokens": 200,
+      "size_reduction_pct": 97.8,
+      "latency_ms": 103.59,
+      "markdown_preview": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
+    },
+    {
+      "file": "board_review_deck.pptx",
+      "format": "PPTX",
+      "raw_bytes": 34111,
+      "markdown_bytes": 609,
+      "est_llm_tokens": 151,
+      "size_reduction_pct": 98.2,
+      "latency_ms": 6.8,
+      "markdown_preview": "<!-- Slide number: 1 -->\n# KaveriCloud AI \u2014 Q3 Engineering Review\nBengaluru Core Platform Team \u00b7 October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated \u2014 Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
+    },
+    {
+      "file": "razorpay_gst_invoice.html",
+      "format": "HTML",
+      "raw_bytes": 19322,
+      "markdown_bytes": 535,
+      "est_llm_tokens": 133,
+      "size_reduction_pct": 97.2,
+      "latency_ms": 2.81,
+      "markdown_preview": "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard \u2014 ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
+    }
+  ]
+}
