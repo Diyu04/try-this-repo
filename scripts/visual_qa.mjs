@@ -102,19 +102,38 @@ async function main() {
       const url = `${BASE_URL}${p.path}`;
       await page.goto(url, { waitUntil: "networkidle" });
 
-      // Check Light mode overflow
-      const lightMetrics = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-        svgCount: document.querySelectorAll("svg").length,
-      }));
-      if (lightMetrics.scrollWidth > lightMetrics.innerWidth) {
+      // Check Light mode overflow & bounding box clipping
+      const lightMetrics = await page.evaluate(() => {
+        const mainEl = document.querySelector(".guide-container, .hub-container");
+        const rect = mainEl ? mainEl.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          rectLeft: Math.round(rect.left),
+          rectRight: Math.round(rect.right),
+        };
+      });
+      if (
+        lightMetrics.scrollWidth > lightMetrics.innerWidth ||
+        lightMetrics.rectLeft < 0 ||
+        lightMetrics.rectRight > lightMetrics.innerWidth
+      ) {
         errors.push(
-          `[${vp.label} light] Horizontal overflow on ${p.path}: scrollWidth=${lightMetrics.scrollWidth} > innerWidth=${lightMetrics.innerWidth}`
+          `[${vp.label} light] Layout overflow/clip on ${p.path}: scrollW=${lightMetrics.scrollWidth}, rect=[${lightMetrics.rectLeft}, ${lightMetrics.rectRight}], innerW=${lightMetrics.innerWidth}`
         );
       }
 
-      if (p.name === "hub" || p.name === "doc-rag-edge-stack" || p.name === "arrow-fintech-recon") {
+      if (p.name === "duckdb") {
+        await page.click('[data-duck-scale="10m"]');
+      } else if (p.name === "hono") {
+        await page.click('[data-ch-step="2"]');
+      } else if (p.name === "arrow-fintech-recon") {
+        await page.click('[data-pipe-step="3"]');
+      } else if (p.name === "doc-rag-edge-stack") {
+        await page.click('[data-rag-q="H100 Spot Mumbai GPU spend"]');
+      }
+
+      if (p.name === "hub" || p.name === "duckdb" || p.name === "hono" || p.name === "arrow-fintech-recon") {
         await page.screenshot({
           path: join(OUT_DIR, `${p.name}-${vp.label}-light.png`),
           fullPage: false,

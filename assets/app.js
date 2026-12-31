@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Try This Repo — Shared Interactive Client Logic
-   Theme toggle · 1-Click Copy · Category Filters · Interactive Mini-Demos
+   Try This Repo — Interactive Editorial Engine
+   Josh Comeau / Sam Rose / CodeHike-style Micro-Widgets & Scroll-Spy TOC
    ========================================================================== */
 
 (function () {
-  // 1. Theme Initialization & Toggle
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('ttr-theme');
   if (savedTheme === 'dark' || savedTheme === 'light') {
@@ -34,7 +33,7 @@
       });
     }
 
-    // 2. Reading Progress Bar (on guide pages)
+    // 1. Top Reading Progress Bar
     const progressBar = document.getElementById('reading-progress');
     if (progressBar) {
       const updateProgress = () => {
@@ -45,6 +44,33 @@
       };
       window.addEventListener('scroll', updateProgress, { passive: true });
       updateProgress();
+    }
+
+    // 2. Sticky Desktop "On This Page" Scroll-Spy TOC
+    const tocLinks = Array.from(document.querySelectorAll('.sticky-toc-link[href^="#"]'));
+    if (tocLinks.length && 'IntersectionObserver' in window) {
+      const targets = tocLinks
+        .map((link) => document.getElementById(link.getAttribute('href').slice(1)))
+        .filter(Boolean);
+
+      const activateId = (id) => {
+        tocLinks.forEach((l) => {
+          l.classList.toggle('active', l.getAttribute('href') === `#${id}`);
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            activateId(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-12% 0px -72% 0px', threshold: [0, 1] }
+      );
+      targets.forEach((sec) => observer.observe(sec));
     }
 
     // 3. 1-Click Copy Buttons on Code Blocks
@@ -119,54 +145,78 @@
       }
     }
 
-    // 5. MarkItDown Interactive Format Diff Inspector
+    // 5. MarkItDown: Interactive Before/After Tab Switcher + Live Token/Cost Counter
     const mdDemo = document.getElementById('markitdown-inspector');
     if (mdDemo && window.MARKITDOWN_SAMPLES) {
       const rawTitle = document.getElementById('md-raw-title');
       const rawBody = document.getElementById('md-raw-body');
       const cleanMeta = document.getElementById('md-clean-meta');
       const cleanBody = document.getElementById('md-clean-body');
+      const volSelect = document.getElementById('md-vol-select');
+      const savingsBanner = document.getElementById('md-savings-banner');
       const tabs = mdDemo.querySelectorAll('[data-md-fmt]');
+      let currentFmt = 'html';
 
-      const renderFmt = (key) => {
-        const item = window.MARKITDOWN_SAMPLES[key];
+      const renderFmt = () => {
+        const item = window.MARKITDOWN_SAMPLES[currentFmt];
         if (!item) return;
         rawTitle.textContent = item.rawLabel;
         rawBody.textContent = item.rawSnippet;
         cleanMeta.textContent = `${item.mdBytes} B · ~${item.tokens} tokens · ${item.ms} ms (-${item.savedPct}%)`;
         cleanBody.textContent = item.markdown;
+
+        if (volSelect && savingsBanner) {
+          const docsPerMo = Number(volSelect.value);
+          const savedPerDoc = Math.max(0, item.rawTokens - item.tokens);
+          const totalSavedM = ((savedPerDoc * docsPerMo) / 1e6).toFixed(1);
+          // At ~INR 210 per 1M frontier LLM input tokens ($2.50/1M)
+          const savedInr = Math.round(((savedPerDoc * docsPerMo) / 1e6) * 210);
+          savingsBanner.innerHTML =
+            `At <strong>${docsPerMo.toLocaleString()} docs/mo</strong>: drops <strong>${totalSavedM}M junk tokens/mo</strong> (~<strong>&#8377;${savedInr.toLocaleString()}/mo</strong> saved on frontier LLM input tokens before chunking!).`;
+        }
       };
 
       tabs.forEach((t) => {
         t.addEventListener('click', () => {
           tabs.forEach((b) => b.classList.remove('active'));
           t.classList.add('active');
-          renderFmt(t.dataset.mdFmt);
+          currentFmt = t.dataset.mdFmt;
+          renderFmt();
         });
       });
-      renderFmt('html');
+      if (volSelect) volSelect.addEventListener('change', renderFmt);
+      renderFmt();
     }
 
-    // 6. DuckDB Interactive Benchmark Mode + Corridor Filter
-    const duckDemo = document.getElementById('duckdb-race');
-    if (duckDemo && window.DUCKDB_MODES) {
-      const modeBtns = duckDemo.querySelectorAll('[data-duck-mode]');
+    // 6. DuckDB: Sam Rose-Style Row Scale Explorer (100K / 1M / 10M Real Measured Runs!)
+    const duckExplorer = document.getElementById('duckdb-race');
+    if (duckExplorer && window.DUCKDB_SCALE_DATA) {
+      const scaleBtns = duckExplorer.querySelectorAll('[data-duck-scale]');
+      const modeBtns = duckExplorer.querySelectorAll('[data-duck-mode]');
       const barsWrap = document.getElementById('duck-bars-wrap');
       const captionEl = document.getElementById('duck-mode-caption');
+      const storageEl = document.getElementById('duck-storage-pill');
+      let activeScale = '1m';
+      let activeMode = 'e2e';
 
-      const renderMode = (modeKey) => {
-        const cfg = window.DUCKDB_MODES[modeKey];
-        if (!cfg || !barsWrap) return;
-        captionEl.textContent = cfg.caption;
-        const maxVal = Math.max(...cfg.rows.map((r) => r.ms));
-        barsWrap.innerHTML = cfg.rows
+      const renderDuck = () => {
+        const d = window.DUCKDB_SCALE_DATA[activeScale];
+        if (!d || !barsWrap) return;
+        const rows = activeMode === 'e2e' ? d.e2e : d.warm;
+        const maxVal = Math.max(...rows.map((r) => r.ms));
+        captionEl.textContent = d.caption[activeMode];
+        if (storageEl) {
+          storageEl.innerHTML = `Disk Footprint: <strong>${d.csvMb} MB</strong> CSV &rarr; <strong style="color:var(--emerald)">${d.pqMb} MB</strong> ZSTD Parquet (<strong>${d.compX}x smaller</strong>)`;
+        }
+        barsWrap.innerHTML = rows
           .map((r) => {
-            const pct = Math.max(1.5, (r.ms / maxVal) * 100).toFixed(1);
+            const pct = Math.max(1.4, (r.ms / maxVal) * 100).toFixed(1);
+            const timeStr = r.ms >= 1000 ? `${(r.ms / 1000).toFixed(2)} s (${r.ms.toFixed(0)} ms)` : `${r.ms.toFixed(1)} ms`;
             return `
               <div class="bench-row">
                 <div class="bench-row-label">
                   <span class="bench-engine">${r.label}</span>
-                  <span class="bench-time">${r.ms.toFixed(1)} ms ${r.badge ? `<strong style="color:var(--emerald)">(${r.badge})</strong>` : ''}</span>
+                  <span class="bench-time">${timeStr} ${r.badge ? `<strong style="color:var(--emerald)">(${r.badge})</strong>` : ''}</span>
                 </div>
                 <div class="bench-track">
                   <div class="bench-fill" style="width:${pct}%; background:${r.color};"></div>
@@ -176,17 +226,59 @@
           .join('');
       };
 
+      scaleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scaleBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeScale = btn.dataset.duckScale;
+          renderDuck();
+        });
+      });
+
       modeBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           modeBtns.forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
-          renderMode(btn.dataset.duckMode);
+          activeMode = btn.dataset.duckMode;
+          renderDuck();
         });
       });
-      renderMode('e2e');
+
+      renderDuck();
     }
 
-    // 7. Hono Live Typed RPC & Zod Guardrail Simulator
+    // 7. Hono: CodeHike-Style Step Line Spotlight + Live RPC Simulator
+    const chBox = document.getElementById('hono-codehike');
+    if (chBox && window.HONO_CH_NOTES) {
+      const stepBtns = chBox.querySelectorAll('[data-ch-step]');
+      const preEl = document.getElementById('hono-ch-pre');
+      const lines = chBox.querySelectorAll('.ch-line');
+      const noteEl = document.getElementById('hono-ch-note');
+
+      const applyStep = (stepKey) => {
+        noteEl.innerHTML = window.HONO_CH_NOTES[stepKey] || '';
+        if (stepKey === 'all') {
+          preEl.classList.remove('dimmed');
+          lines.forEach((l) => l.classList.remove('active-line'));
+          return;
+        }
+        preEl.classList.add('dimmed');
+        lines.forEach((l) => {
+          const groups = (l.dataset.group || '').split(/\s+/);
+          l.classList.toggle('active-line', groups.includes(stepKey));
+        });
+      };
+
+      stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stepBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyStep(btn.dataset.chStep);
+        });
+      });
+      applyStep('1');
+    }
+
     const honoSim = document.getElementById('hono-simulator');
     if (honoSim) {
       const modelEl = document.getElementById('sim-model');
@@ -279,20 +371,24 @@
       evaluateRpc();
     }
 
-    // 8. Stack Recipe #1: Interactive BM25 + Token-Budget Packer Explorer
+    // 8. Stack Recipe #1: Query Pill Clicker -> Token Savings Meter + BM25 Citations
     const ragDemo = document.getElementById('rag-recipe-explorer');
     if (ragDemo && window.RAG_RECIPE_QUERIES) {
-      const qSelect = document.getElementById('rag-query-select');
+      const qBtns = ragDemo.querySelectorAll('[data-rag-q]');
       const budgetInput = document.getElementById('rag-budget-slider');
       const budgetLabel = document.getElementById('rag-budget-val');
       const outJson = document.getElementById('rag-packed-output');
       const metaBadge = document.getElementById('rag-packed-meta');
+      const meterFill = document.getElementById('rag-savings-fill');
+      const meterText = document.getElementById('rag-savings-text');
+      let currentQuery = 'DPDP Act PII tokenization vector indexing';
+
+      const RAW_CORPUS_TOKENS = 33475; // 133,902 raw bytes / 4
 
       const updateRag = () => {
-        const qKey = qSelect.value;
         const budget = Number(budgetInput.value);
         budgetLabel.textContent = `${budget} tokens`;
-        const hits = window.RAG_RECIPE_QUERIES[qKey] || [];
+        const hits = window.RAG_RECIPE_QUERIES[currentQuery] || [];
         let used = 0;
         const packed = [];
         hits.forEach((h) => {
@@ -301,11 +397,18 @@
             packed.push(h);
           }
         });
-        metaBadge.textContent = `${packed.length}/${hits.length} chunks packed · ${used}/${budget} tokens used`;
+        const savedPct = ((1 - used / RAW_CORPUS_TOKENS) * 100).toFixed(2);
+        metaBadge.textContent = `${packed.length}/${hits.length} chunks packed · ${used}/${budget} tokens`;
+        if (meterFill && meterText) {
+          const usedWidth = Math.max(2, Math.min(100, (used / 350) * 100)).toFixed(1);
+          meterFill.style.width = `${usedWidth}%`;
+          meterText.innerHTML =
+            `Prompt Context Diet: <strong>${RAW_CORPUS_TOKENS.toLocaleString()}</strong> raw corpus tokens &rarr; <strong style="color:var(--emerald)">${used} BM25 citation tokens</strong> (<strong>${savedPct}%</strong> context window saved!)`;
+        }
         outJson.textContent = JSON.stringify(
           {
             ok: true,
-            query: qKey,
+            query: currentQuery,
             packedTokens: used,
             budgetRemainingTokens: budget - used,
             searchTimeUs: 15,
@@ -315,12 +418,63 @@
           2
         );
       };
-      qSelect.addEventListener('change', updateRag);
+
+      qBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          qBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentQuery = btn.dataset.ragQ;
+          updateRag();
+        });
+      });
       budgetInput.addEventListener('input', updateRag);
       updateRag();
     }
 
-    // 9. Stack Recipe #2: Zero-Copy Arrow vs CSV Handoff Toggle
+    // 9. Stack Recipe #2: 4-Stage Interactive Pipeline Stepper (Syncs with SVG Diagram!)
+    const arrowStepper = document.getElementById('arrow-stepper');
+    if (arrowStepper && window.ARROW_STEP_DATA) {
+      const stepBtns = arrowStepper.querySelectorAll('[data-pipe-step]');
+      const svgEl = document.getElementById('arrow-pipeline-svg');
+      const stageTitle = document.getElementById('pipe-stage-title');
+      const stageTiming = document.getElementById('pipe-stage-timing');
+      const stageBefore = document.getElementById('pipe-stage-before');
+      const stageAfter = document.getElementById('pipe-stage-after');
+      const stageNote = document.getElementById('pipe-stage-note');
+
+      const setPipeStep = (stepNum) => {
+        const info = window.ARROW_STEP_DATA[stepNum];
+        if (!info) return;
+        stageTitle.textContent = info.title;
+        stageTiming.textContent = info.timing;
+        stageBefore.textContent = info.before;
+        stageAfter.textContent = info.after;
+        stageNote.innerHTML = info.note;
+
+        if (svgEl) {
+          if (stepNum === '0') {
+            svgEl.classList.remove('svg-Dimmed');
+            svgEl.querySelectorAll('.svg-stage-box').forEach((el) => el.classList.remove('active-stage'));
+          } else {
+            svgEl.classList.add('svg-Dimmed');
+            svgEl.querySelectorAll('.svg-stage-box').forEach((el) => {
+              el.classList.toggle('active-stage', el.dataset.svgStage === stepNum);
+            });
+          }
+        }
+      };
+
+      stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stepBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          setPipeStep(btn.dataset.pipeStep);
+        });
+      });
+      setPipeStep('1');
+    }
+
+    // 10. Stack Recipe #2: Zero-Copy Arrow vs CSV Handoff Race Toggle
     const arrowDemo = document.getElementById('arrow-handoff-demo');
     if (arrowDemo && window.ARROW_RECON_MODES) {
       const btns = arrowDemo.querySelectorAll('[data-arrow-mode]');
@@ -331,10 +485,10 @@
         const cfg = window.ARROW_RECON_MODES[mode];
         if (!cfg) return;
         noteEl.textContent = cfg.note;
-        const maxMs = 150.0;
+        const maxMs = 65.0;
         barsEl.innerHTML = cfg.stages
           .map((s) => {
-            const pct = Math.min(100, Math.max(2, (s.ms / maxMs) * 100)).toFixed(1);
+            const pct = Math.min(100, Math.max(3, (s.ms / maxMs) * 100)).toFixed(1);
             return `
               <div class="bench-row">
                 <div class="bench-row-label">

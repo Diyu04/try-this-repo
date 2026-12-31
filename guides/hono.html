@@ -25,294 +25,295 @@
     </div>
   </header>
 
-  <article class="guide-container">
-    <header class="guide-header">
-      <div class="guide-meta-row">
-        <span class="cat-badge cat-indigo">Edge &amp; Typed Web</span>
-        <span class="meta-chip">honojs/hono &middot; v5.0.7</span>
-        <span class="meta-chip">5 min read</span>
-        <span class="meta-chip">Tested on Node v26 &middot; Strict TypeScript</span>
-      </div>
-      <h1 class="guide-title">
-        Hono v5: End-to-End Typed REST APIs in 49 Lines (Zero Codegen, 374K req/s)
-      </h1>
-      <p class="guide-lead">
-        Express was designed in 2010 before TypeScript, Cloudflare Workers, Bun, or the Web <code>fetch()</code> standard existed. <strong>Hono</strong> ("flame" in Japanese) is a ~14 KB zero-dependency router built purely on Web Standards whose secret weapon&mdash;<code>hc&lt;AppType&gt;</code>&mdash;gives your frontend full tRPC-style autocomplete over plain REST endpoints.
-      </p>
-      <nav class="toc-pills" aria-label="Article sections">
-        <a href="#why-care" class="toc-pill">1. Why Care (15s)</a>
-        <a href="#mental-model" class="toc-pill">2. Type-Flow SVG</a>
-        <a href="#run-it" class="toc-pill">3. 49-Line Typed Server</a>
-        <a href="#live-sim" class="toc-pill">4. Interactive RPC Simulator</a>
-        <a href="#gotchas" class="toc-pill">5. 3 Beginner Gotchas</a>
-      </nav>
-    </header>
-
-    <!-- 1. WHY CARE IN 15 SECONDS -->
-    <section id="why-care" class="guide-block">
-      <div class="why-care-box" style="border-left-color:var(--indigo);">
-        <div class="block-kicker" style="color:var(--indigo);">Why Care in 15 Seconds</div>
-        <h2 class="guide-h2" style="margin-bottom:0.4rem;">Write one Zod schema on the backend. Get runtime 400 errors + compile-time frontend types for free.</h2>
-        <p class="guide-p" style="margin-bottom:0;">
-          Usually you either maintain brittle OpenAPI codegen scripts or lock yourself into custom RPC protocols that curl/webhooks can't call. Hono's chained routes export standard REST endpoints <em>and</em> infer a full TypeScript client type automatically.
+  <div class="guide-shell">
+    <article class="guide-container">
+      <header class="guide-header">
+        <div class="guide-meta-row">
+          <span class="cat-badge cat-indigo">Edge &amp; Typed Web</span>
+          <span class="meta-chip">honojs/hono &middot; v5.0.7</span>
+          <span class="meta-chip">5 min read</span>
+        </div>
+        <h1 class="guide-title">
+          You Don't Need OpenAPI Codegen or tRPC Lock-In to Get Typed REST APIs
+        </h1>
+        <p class="opening-hook">
+          Every TypeScript backend team hits the same fork in the road: either maintain fragile OpenAPI codegen scripts that drift every Friday, or adopt custom RPC protocols that <code>curl</code>, Python scripts, and partner webhooks can't easily call.
         </p>
-        <div class="why-grid">
-          <div class="why-point">
-            <strong>Write Once, Run Anywhere</strong>
-            Identical code deploys on Cloudflare Workers, Bun, Deno, AWS Lambda, and Node.js via standard <code>Request</code> / <code>Response</code>.
-          </div>
-          <div class="why-point">
-            <strong>95,599 Zod POSTs/sec</strong>
-            10,000 full middleware + router + Zod validation + JSON math cycles finished in <code>104.6 ms</code> (<code>9.1 &micro;s</code> p50!).
-          </div>
-          <div class="why-point">
-            <strong>Zero-Port Unit Tests</strong>
-            Call <code>await app.request('/v1/quote', ...)</code> in Vitest without binding TCP sockets or fighting port collisions.
-          </div>
-        </div>
-      </div>
-    </section>
+        <p class="guide-p" style="margin-bottom:0;">
+          When I tried <code>hono</code> v5.0.7, I realized there's a third option hiding in plain sight. You write normal REST routes using standard Web <code>Request</code> / <code>Response</code> objects&mdash;and TypeScript infers a full autocomplete client (<code>hc&lt;AppType&gt;</code>) with zero build steps.
+        </p>
+      </header>
 
-    <!-- 2. INLINE SVG ARCHITECTURE DIAGRAM -->
-    <section id="mental-model" class="guide-block">
-      <div class="block-kicker">Architecture &amp; Type Inference</div>
-      <h2 class="guide-h2">How <code>hc&lt;AppType&gt;</code> Eliminates API Drift</h2>
-
-      <div class="diagram-frame">
-        <svg viewBox="0 0 820 245" role="img" aria-label="Hono Zod Validator to hc AppType RPC diagram" style="width:100%; display:block;">
-          <defs>
-            <marker id="arrow-hono" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)" />
-            </marker>
-            <marker id="arrow-ts" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--indigo)" />
-            </marker>
-          </defs>
-
-          <!-- Box 1: Zod Schema -->
-          <rect x="18" y="34" width="215" height="122" rx="12" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-          <text x="34" y="60" fill="var(--amber)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">1. ZOD GUARDRAIL</text>
-          <text x="34" y="84" fill="var(--ink)" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">QuoteSchema</text>
-          <text x="34" y="106" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">model: enum[3]</text>
-          <text x="34" y="124" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">promptTokens: int &gt;= 1</text>
-          <text x="34" y="142" fill="var(--danger)" font-size="10.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Bad input &rarr; instant HTTP 400</text>
-
-          <line x1="233" y1="95" x2="282" y2="95" stroke="var(--svg-arrow)" stroke-width="1.8" marker-end="url(#arrow-hono)"/>
-
-          <!-- Box 2: Hono Chained Router -->
-          <rect x="290" y="24" width="240" height="142" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
-          <text x="410" y="50" text-anchor="middle" fill="var(--indigo)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">2. HONO v5.0.7 ROUTER</text>
-          <text x="410" y="74" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">RegExpRouter + Web Fetch</text>
-          <text x="410" y="97" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-family="JetBrains Mono, monospace">.get('/v1/models', ...)</text>
-          <text x="410" y="116" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-family="JetBrains Mono, monospace">.post('/v1/quote', zVal, ...)</text>
-          <text x="410" y="145" text-anchor="middle" fill="var(--indigo)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">export type AppType = typeof app</text>
-
-          <line x1="530" y1="95" x2="579" y2="95" stroke="var(--svg-arrow)" stroke-width="1.8" marker-end="url(#arrow-hono)"/>
-
-          <!-- Box 3: Frontend / Caller -->
-          <rect x="587" y="34" width="215" height="122" rx="12" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.8"/>
-          <text x="603" y="60" fill="var(--emerald)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">3. TYPED RPC CLIENT</text>
-          <text x="603" y="84" fill="var(--ink)" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">hc&lt;AppType&gt;(url)</text>
-          <text x="603" y="106" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">client.v1.quote.$post()</text>
-          <text x="603" y="126" fill="var(--ink-secondary)" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Full IDE autocomplete +</text>
-          <text x="603" y="143" fill="var(--emerald)" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Plain REST JSON on wire!</text>
-
-          <!-- Compile-time Type Arc -->
-          <path d="M 410 168 Q 550 228 694 160" fill="none" stroke="var(--indigo)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-ts)"/>
-          <text x="548" y="218" text-anchor="middle" fill="var(--indigo)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">Zero-Codegen TypeScript Inference (`tsc --noEmit`)</text>
-        </svg>
-        <div class="diagram-caption">
-          Rename a field in <code>app.ts</code> and TypeScript flags every broken caller at compile time&mdash;with zero build-step code generators.
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. STEP-BY-STEP CODE -->
-    <section id="run-it" class="guide-block">
-      <div class="block-kicker">Hands-On in 60 Seconds</div>
-      <h2 class="guide-h2">Step 1: Isolated Install + Chained Server Definition</h2>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">terminal &mdash; isolated npm project</span>
-          </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code>mkdir try-hono &amp;&amp; cd try-hono &amp;&amp; npm init -y
-npm install hono@latest zod @hono/zod-validator
-npm install -D typescript tsx @types/node</code></pre>
-      </div>
-
-      <p class="guide-p">
-        Here is the core pattern from <code>examples/hono/app.ts</code>: chain your <code>.get()</code> and <code>.post()</code> handlers directly onto <code>new Hono()</code> so TypeScript captures every route path, input schema, and JSON return shape inside <code>AppType</code>:
-      </p>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">examples/hono/app.ts + client call</span>
-          </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code><span class="tok-kw">import</span> { <span class="tok-ty">Hono</span> } <span class="tok-kw">from</span> <span class="tok-str">"hono"</span>;
-<span class="tok-kw">import</span> { hc } <span class="tok-kw">from</span> <span class="tok-str">"hono/client"</span>;
-<span class="tok-kw">import</span> { zValidator } <span class="tok-kw">from</span> <span class="tok-str">"@hono/zod-validator"</span>;
-<span class="tok-kw">import</span> { z } <span class="tok-kw">from</span> <span class="tok-str">"zod"</span>;
-
-<span class="tok-kw">const</span> QuoteSchema = z.<span class="tok-fn">object</span>({
-  model: z.<span class="tok-fn">enum</span>([<span class="tok-str">"gemini-2.5-flash"</span>, <span class="tok-str">"llama-3.3-70b"</span>, <span class="tok-str">"claude-sonnet-4"</span>]),
-  promptTokens: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">min</span>(<span class="tok-num">1</span>).<span class="tok-fn">max</span>(<span class="tok-num">950_000</span>),
-  maxOutputTokens: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">min</span>(<span class="tok-num">1</span>).<span class="tok-fn">max</span>(<span class="tok-num">64_000</span>),
-});
-
-<span class="tok-kw">export const</span> app = <span class="tok-kw">new</span> <span class="tok-fn">Hono</span>()
-  .<span class="tok-fn">post</span>(<span class="tok-str">"/v1/quote"</span>, <span class="tok-fn">zValidator</span>(<span class="tok-str">"json"</span>, QuoteSchema), (c) =&gt; {
-    <span class="tok-kw">const</span> body = c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>); <span class="tok-cm">// 100% typed!</span>
-    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ ok: <span class="tok-kw">true</span> <span class="tok-kw">as const</span>, model: body.model, tokens: body.promptTokens });
-  });
-
-<span class="tok-kw">export type</span> <span class="tok-ty">AppType</span> = <span class="tok-kw">typeof</span> app;
-
-<span class="tok-cm">// Test in-memory with zero open TCP ports!</span>
-<span class="tok-kw">const</span> client = <span class="tok-fn">hc</span>&lt;<span class="tok-ty">AppType</span>&gt;(<span class="tok-str">"http://edge.internal"</span>, { fetch: app.request });
-<span class="tok-kw">const</span> res = <span class="tok-kw">await</span> client.v1.quote.<span class="tok-fn">$post</span>({
-  json: { model: <span class="tok-str">"gemini-2.5-flash"</span>, promptTokens: <span class="tok-num">2400</span>, maxOutputTokens: <span class="tok-num">600</span> },
-});</code></pre>
-      </div>
-    </section>
-
-    <!-- 4. INTERACTIVE HONO RPC + ZOD GUARDRAIL PLAYGROUND -->
-    <section id="live-sim" class="guide-block">
-      <div class="block-kicker">Live Browser Playground</div>
-      <h2 class="guide-h2">Test <code>hc&lt;AppType&gt;</code> &amp; Trigger Zod's 400 Guardrail</h2>
-      <p class="guide-p">
-        Tweak the model or monthly volume below&mdash;or click <strong>Send Invalid (-100 Tokens)</strong> to see the exact structured HTTP 400 error payload captured from Hono + Zod:
-      </p>
-
-      <div id="hono-simulator" class="playground-card">
-        <div class="sim-controls">
-          <div class="sim-field">
-            <label for="sim-model">Model Tier</label>
-            <select id="sim-model" class="sim-select">
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="llama-3.3-70b">llama-3.3-70b</option>
-              <option value="claude-sonnet-4">claude-sonnet-4</option>
-            </select>
-          </div>
-          <div class="sim-field">
-            <label for="sim-prompt">Prompt Tokens (1..950K)</label>
-            <input id="sim-prompt" class="sim-input" type="number" value="2400" step="200" />
-          </div>
-          <div class="sim-field">
-            <label for="sim-reqs">Monthly Requests</label>
-            <input id="sim-reqs" class="sim-input" type="number" value="250000" step="50000" />
-          </div>
-        </div>
-
-        <div class="tab-strip">
-          <button id="sim-trigger-200" class="tab-btn active" type="button">&#10003; Reset Valid Request (200 OK)</button>
-          <button id="sim-trigger-400" class="tab-btn" type="button" style="border-color:var(--danger-border); color:var(--danger);">&#9888; Send Invalid (-100 Tokens &rarr; 400)</button>
-        </div>
-
-        <div class="diff-split">
-          <div class="diff-pane">
-            <div class="diff-pane-head">
-              <span>Typed Frontend Call (<code>hc&lt;AppType&gt;</code>)</span>
-              <span>TypeScript</span>
+      <!-- 1. WHY CARE IN 15 SECONDS -->
+      <section id="why-care" class="guide-block">
+        <div class="why-care-box" style="border-left-color:var(--indigo);">
+          <div class="block-kicker" style="color:var(--indigo);">Why Care in 15 Seconds</div>
+          <h2 class="guide-h2" style="margin-bottom:0.4rem;">One 49-line file gives you runtime Zod safety, frontend types, and 374K req/s.</h2>
+          <p class="guide-p" style="margin-bottom:0;">
+            Express predates TypeScript, <code>fetch()</code>, and Cloudflare Workers by half a decade. Hono (~14 KB, zero dependencies) speaks Web Standards natively, so your exact code runs on Node, Bun, Deno, Workers, and Lambda without rewriting a line.
+          </p>
+          <div class="why-grid">
+            <div class="why-point">
+              <strong>Zero Codegen</strong>
+              Rename <code>estimatedMonthlyInr</code> on the server and <code>tsc --noEmit</code> immediately flags the frontend caller.
             </div>
-            <pre id="sim-req-json" class="diff-pane-body"></pre>
-          </div>
-          <div class="diff-pane">
-            <div class="diff-pane-head">
-              <span>Edge Response Payload</span>
-              <span id="sim-status-badge">HTTP 200 OK</span>
+            <div class="why-point">
+              <strong>9.1 &micro;s Median POST</strong>
+              10,000 Zod-validated <code>POST /v1/quote</code> cycles finished in <code>104.6 ms</code> (<code>95,599 req/s</code>) on Node v26.
             </div>
-            <pre id="sim-res-json" class="diff-pane-body"></pre>
+            <div class="why-point">
+              <strong>Socket-Free Tests</strong>
+              Call <code>app.request('/v1/quote')</code> straight in memory&mdash;no <code>localhost:3000</code> port clashes in CI.
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="code-window" style="margin-top:1.35rem;">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">verified stdout &mdash; npm run typecheck &amp;&amp; npm run bench</span>
+      <!-- 2. CODEHIKE-STYLE INTERACTIVE STEP SPOTLIGHT -->
+      <section id="code-spotlight" class="guide-block">
+        <div class="block-kicker">Interactive Code Walkthrough</div>
+        <h2 class="guide-h2">Click Each Step to See How Type Inference Flows</h2>
+        <p class="guide-p">
+          Click buttons <strong>1 &rarr; 4</strong> below to spotlight the exact lines responsible for Zod validation, route chaining, type export, and socket-free RPC testing:
+        </p>
+
+        <div id="hono-codehike" class="playground-card" style="padding:1.15rem;">
+          <div class="tab-strip" style="margin-bottom:0.85rem;">
+            <button class="tab-btn active" data-ch-step="1" type="button">1. Zod Schema</button>
+            <button class="tab-btn" data-ch-step="2" type="button">2. Chained Route</button>
+            <button class="tab-btn" data-ch-step="3" type="button">3. AppType Export</button>
+            <button class="tab-btn" data-ch-step="4" type="button">4. Typed hc Client</button>
+            <button class="tab-btn" data-ch-step="all" type="button">Show All</button>
           </div>
-          <button class="copy-btn" type="button">Copy</button>
+
+          <div class="code-window" style="margin:0;">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <span class="win-dots"><span></span><span></span><span></span></span>
+                <span class="code-filename">examples/hono/app.ts + benchmark.ts</span>
+              </div>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre id="hono-ch-pre" class="code-pre ch-mode"><span class="ch-line" data-group="1"><span class="tok-kw">const</span> QuoteSchema = z.<span class="tok-fn">object</span>({</span><span class="ch-line" data-group="1">  model: z.<span class="tok-fn">enum</span>([<span class="tok-str">"gemini-2.5-flash"</span>, <span class="tok-str">"llama-3.3-70b"</span>, <span class="tok-str">"claude-sonnet-4"</span>]),</span><span class="ch-line" data-group="1">  promptTokens: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">min</span>(<span class="tok-num">1</span>).<span class="tok-fn">max</span>(<span class="tok-num">950_000</span>),</span><span class="ch-line" data-group="1">  maxOutputTokens: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">min</span>(<span class="tok-num">1</span>).<span class="tok-fn">max</span>(<span class="tok-num">64_000</span>),</span><span class="ch-line" data-group="1">});</span><span class="ch-line" data-group=""></span><span class="ch-line" data-group="2"><span class="tok-kw">export const</span> app = <span class="tok-kw">new</span> <span class="tok-fn">Hono</span>()</span><span class="ch-line" data-group="2">  .<span class="tok-fn">post</span>(<span class="tok-str">"/v1/quote"</span>, <span class="tok-fn">zValidator</span>(<span class="tok-str">"json"</span>, QuoteSchema), (c) =&gt; {</span><span class="ch-line" data-group="2">    <span class="tok-kw">const</span> body = c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>); <span class="tok-cm">// Narrowed from QuoteSchema!</span></span><span class="ch-line" data-group="2">    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ ok: <span class="tok-kw">true</span> <span class="tok-kw">as const</span>, model: body.model, estimatedMonthlyInr: <span class="tok-num">15000</span> });</span><span class="ch-line" data-group="2">  });</span><span class="ch-line" data-group=""></span><span class="ch-line" data-group="3"><span class="tok-kw">export type</span> <span class="tok-ty">AppType</span> = <span class="tok-kw">typeof</span> app;</span><span class="ch-line" data-group=""></span><span class="ch-line" data-group="4"><span class="tok-kw">const</span> client = <span class="tok-fn">hc</span>&lt;<span class="tok-ty">AppType</span>&gt;(<span class="tok-str">"http://edge.internal"</span>, { fetch: app.request });</span><span class="ch-line" data-group="4"><span class="tok-kw">const</span> res = <span class="tok-kw">await</span> client.v1.quote.<span class="tok-fn">$post</span>({ json: { model: <span class="tok-str">"gemini-2.5-flash"</span>, promptTokens: <span class="tok-num">2400</span>, maxOutputTokens: <span class="tok-num">600</span> } });</span></pre>
+            <div id="hono-ch-note" class="ch-note-banner"></div>
+          </div>
         </div>
-        <pre class="code-pre"><code>Hono v5.0.7 · Typed Edge RPC + Zod Validation Benchmark (Darwin arm64)
+      </section>
+
+      <!-- 3. ARCHITECTURE SVG -->
+      <section id="mental-model" class="guide-block">
+        <div class="block-kicker">Architecture</div>
+        <h2 class="guide-h2">Plain REST on the Wire, tRPC Ergonomics in Your Editor</h2>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 820 245" role="img" aria-label="Hono Zod Validator to hc AppType RPC diagram" style="width:100%; display:block;">
+            <defs>
+              <marker id="arrow-hono" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)" />
+              </marker>
+              <marker id="arrow-ts" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--indigo)" />
+              </marker>
+            </defs>
+
+            <rect x="18" y="34" width="215" height="122" rx="12" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="34" y="60" fill="var(--amber)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">1. ZOD GUARDRAIL</text>
+            <text x="34" y="84" fill="var(--ink)" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">QuoteSchema</text>
+            <text x="34" y="106" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">model: enum[3]</text>
+            <text x="34" y="124" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">promptTokens: int &gt;= 1</text>
+            <text x="34" y="142" fill="var(--danger)" font-size="10.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Bad input &rarr; instant HTTP 400</text>
+
+            <line x1="233" y1="95" x2="282" y2="95" stroke="var(--svg-arrow)" stroke-width="1.8" marker-end="url(#arrow-hono)"/>
+
+            <rect x="290" y="24" width="240" height="142" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="410" y="50" text-anchor="middle" fill="var(--indigo)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">2. HONO v5.0.7 ROUTER</text>
+            <text x="410" y="74" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">RegExpRouter + Web Fetch</text>
+            <text x="410" y="97" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-family="JetBrains Mono, monospace">.get('/v1/models', ...)</text>
+            <text x="410" y="116" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-family="JetBrains Mono, monospace">.post('/v1/quote', zVal, ...)</text>
+            <text x="410" y="145" text-anchor="middle" fill="var(--indigo)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">export type AppType = typeof app</text>
+
+            <line x1="530" y1="95" x2="579" y2="95" stroke="var(--svg-arrow)" stroke-width="1.8" marker-end="url(#arrow-hono)"/>
+
+            <rect x="587" y="34" width="215" height="122" rx="12" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.8"/>
+            <text x="603" y="60" fill="var(--emerald)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">3. TYPED RPC CLIENT</text>
+            <text x="603" y="84" fill="var(--ink)" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">hc&lt;AppType&gt;(url)</text>
+            <text x="603" y="106" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">client.v1.quote.$post()</text>
+            <text x="603" y="126" fill="var(--ink-secondary)" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Full IDE autocomplete +</text>
+            <text x="603" y="143" fill="var(--emerald)" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Plain REST JSON on wire!</text>
+
+            <path d="M 410 168 Q 550 228 694 160" fill="none" stroke="var(--indigo)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-ts)"/>
+            <text x="548" y="218" text-anchor="middle" fill="var(--indigo)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">Zero-Codegen TypeScript Inference (`tsc --noEmit`)</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. LIVE RPC SIMULATOR + VERIFIED BENCHMARK -->
+      <section id="live-sim" class="guide-block">
+        <div class="block-kicker">Live Browser Simulator</div>
+        <h2 class="guide-h2">Poke the Endpoint &amp; Trigger Zod's 400 Guardrail</h2>
+        <p class="guide-p">
+          Change model tiers below, or click <strong>Send Invalid (-100 Tokens)</strong> to inspect the exact HTTP 400 <code>ZodError</code> payload captured from our local benchmark:
+        </p>
+
+        <div id="hono-simulator" class="playground-card">
+          <div class="sim-controls">
+            <div class="sim-field">
+              <label for="sim-model">Model Tier</label>
+              <select id="sim-model" class="sim-select">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="llama-3.3-70b">llama-3.3-70b</option>
+                <option value="claude-sonnet-4">claude-sonnet-4</option>
+              </select>
+            </div>
+            <div class="sim-field">
+              <label for="sim-prompt">Prompt Tokens (1..950K)</label>
+              <input id="sim-prompt" class="sim-input" type="number" value="2400" step="200" />
+            </div>
+            <div class="sim-field">
+              <label for="sim-reqs">Monthly Requests</label>
+              <input id="sim-reqs" class="sim-input" type="number" value="250000" step="50000" />
+            </div>
+          </div>
+
+          <div class="tab-strip">
+            <button id="sim-trigger-200" class="tab-btn active" type="button">&#10003; Valid Request (200 OK)</button>
+            <button id="sim-trigger-400" class="tab-btn" type="button" style="border-color:var(--danger-border); color:var(--danger);">&#9888; Send -100 Tokens (400)</button>
+          </div>
+
+          <div class="diff-split">
+            <div class="diff-pane">
+              <div class="diff-pane-head">
+                <span>Frontend Call (<code>hc&lt;AppType&gt;</code>)</span>
+                <span>TypeScript</span>
+              </div>
+              <pre id="sim-req-json" class="diff-pane-body"></pre>
+            </div>
+            <div class="diff-pane">
+              <div class="diff-pane-head">
+                <span>Edge Response</span>
+                <span id="sim-status-badge">HTTP 200 OK</span>
+              </div>
+              <pre id="sim-res-json" class="diff-pane-body"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-window" style="margin-top:1.35rem;">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">verified stdout &mdash; npm run typecheck &amp;&amp; npm run bench</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="code-pre"><code>Hono v5.0.7 · Typed Edge RPC + Zod Validation Benchmark (Darwin arm64)
 ============================================================================
 Server Definition : 49 lines of strict TypeScript (zero codegen!)
 <span class="tok-ok">GET /v1/models    : 10,000 reqs in 26.67 ms -&gt; 374,964 req/s (2.7 µs/req)</span>
 <span class="tok-ok">POST /v1/quote    : 10,000 Zod-validated reqs in 104.6 ms -&gt; 95,599 req/s (p50: 9.1 µs, p99: 28.5 µs)</span>
-Typed hc&lt;AppType&gt; : {"ok":true,"model":"gemini-2.5-flash","fitsContext":true,"monthlyRequests":250000,"estimatedMonthlyInr":15000,"routingTier":"pay-as-you-go"}
 Zod 400 Guardrail : HTTP 400 -&gt; field 'promptTokens': Number must be greater than or equal to 1</code></pre>
-      </div>
-    </section>
+        </div>
+      </section>
 
-    <!-- 5. 3 GOTCHAS + WHEN TO USE -->
-    <section id="gotchas" class="guide-block">
-      <div class="block-kicker">Lessons From Running Hono v5</div>
-      <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
-      <div class="gotchas-grid">
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #01 &middot; RPC CHAINING</div>
-          <h3 class="gotcha-title">Don't break the method chain!</h3>
-          <p class="gotcha-desc">
-            If you write <code>const app = new Hono(); app.get('/a', ...);</code> as separate statements, <code>typeof app</code> forgets your routes and <code>hc&lt;AppType&gt;</code> types become <code>unknown</code>. Always chain <code>const app = new Hono().get(...).post(...)</code>!
+      <!-- 5. GOTCHAS + TRY IT -->
+      <section id="gotchas" class="guide-block">
+        <div class="block-kicker">Field Notes</div>
+        <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
+
+        <div class="editorial-callout gotcha">
+          <div class="callout-label">&#129700; The #1 Mistake That Breaks <code>hc&lt;AppType&gt;</code></div>
+          <p>
+            Coming from Express, your muscle memory writes <code>const app = new Hono();</code> and then <code>app.post('/quote', ...)</code> on a new statement. If you do that, TypeScript's <code>typeof app</code> stays an empty router and <code>client.v1</code> shows red squiggles! Always chain <code>const app = new Hono().get(...).post(...)</code>.
           </p>
         </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #02 &middot; STATUS CODES</div>
-          <h3 class="gotcha-title">Explicit status codes widen union types</h3>
-          <p class="gotcha-desc">
-            When returning both <code>c.json({ error }, 404)</code> and <code>c.json({ data }, 200)</code>, always pass explicit numeric literal status codes so <code>hc</code> narrows <code>if (res.ok)</code> cleanly on the frontend.
-          </p>
-        </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #03 &middot; NODE ADAPTER</div>
-          <h3 class="gotcha-title">Node TCP sockets need <code>@hono/node-server</code></h3>
-          <p class="gotcha-desc">
-            Bun, Deno, and Cloudflare Workers serve <code>export default app</code> natively. On standalone Node.js in production, add tiny <code>serve({ fetch: app.fetch, port: 3000 })</code> from <code>@hono/node-server</code>.
-          </p>
-        </div>
-      </div>
-    </section>
 
-    <section class="guide-block">
-      <div class="block-kicker">Production Decision Guide</div>
-      <h2 class="guide-h2">When to Use Hono in Real Projects</h2>
-      <div class="decision-grid">
-        <div class="decision-card good">
-          <h3 class="decision-title" style="color:var(--emerald);">&#10003; Reach for Hono when&hellip;</h3>
-          <ul class="decision-list">
-            <li>You want one TypeScript codebase that runs identically on Cloudflare Workers, AWS Lambda, Bun, and Node containers.</li>
-            <li>You love tRPC's type safety inside a monorepo, but still want external curl/Python/webhook clients to hit clean REST URLs.</li>
-          </ul>
+        <div class="gotchas-grid">
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #01 &middot; CHAINING</div>
+            <h3 class="gotcha-title">Never break the <code>.get().post()</code> chain</h3>
+            <p class="gotcha-desc">
+              Each chained call returns a new generic <code>Hono</code> type carrying that route's input &amp; output schema.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #02 &middot; STATUS LITERALS</div>
+            <h3 class="gotcha-title">Pass explicit status codes on errors</h3>
+            <p class="gotcha-desc">
+              Return <code>c.json({ err }, 404)</code> and <code>c.json({ data }, 200)</code> with numeric literals so <code>if (res.ok)</code> narrows cleanly.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #03 &middot; NODE TCP</div>
+            <h3 class="gotcha-title">Add <code>@hono/node-server</code> for Node sockets</h3>
+            <p class="gotcha-desc">
+              Workers &amp; Bun run <code>export default app</code> directly; standalone Node containers bind ports via <code>@hono/node-server</code>.
+            </p>
+          </div>
         </div>
-        <div class="decision-card skip">
-          <h3 class="decision-title" style="color:var(--danger);">&#10005; Pick NestJS / Fastify when&hellip;</h3>
-          <ul class="decision-list">
-            <li>Your 80-developer enterprise org mandates Angular-style Dependency Injection decorators or relies heavily on legacy Express CJS middleware plugins.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <nav class="guide-pager" aria-label="Pagination">
-      <a href="./duckdb.html" class="pager-link">
-        <span class="pager-kicker">&larr; Previous Deep Dive</span>
-        <span class="pager-title">DuckDB 2.0: 1M UPI Rows in 8.6ms</span>
-      </a>
-      <a href="./doc-rag-edge-stack.html" class="pager-link" style="text-align:right;">
-        <span class="pager-kicker">Next: Multi-Repo Stack Recipe #1 &rarr;</span>
-        <span class="pager-title">MarkItDown + DuckDB + Hono RAG API</span>
-      </a>
-    </nav>
-  </article>
+      <section id="when-to-use" class="guide-block">
+        <div class="block-kicker">Decision Guide</div>
+        <h2 class="guide-h2">When to Use This in Real Projects</h2>
+        <div class="decision-grid">
+          <div class="decision-card good">
+            <h3 class="decision-title" style="color:var(--emerald);">&#10003; Ship Hono when&hellip;</h3>
+            <ul class="decision-list">
+              <li>You want one ultra-fast TypeScript router across Cloudflare Workers, Bun, Lambda, and Node.</li>
+              <li>Your frontend shares a monorepo with your API, and external webhooks also call the same REST routes.</li>
+            </ul>
+          </div>
+          <div class="decision-card skip">
+            <h3 class="decision-title" style="color:var(--danger);">&#10005; Pick NestJS / Fastify when&hellip;</h3>
+            <ul class="decision-list">
+              <li>Your org requires class-decorator Dependency Injection or legacy Express CJS middleware packages.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="try-box">
+          <div class="block-kicker" style="margin-bottom:0.25rem;">&#9889; Try This Yourself in 2 Minutes</div>
+          <p class="guide-p" style="margin-bottom:0.65rem;">
+            Verify strict TypeScript inference (<code>tsc --noEmit</code>) and run 20,000 in-memory Web Request cycles locally:
+          </p>
+          <div class="code-window" style="margin:0;">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <span class="win-dots"><span></span><span></span><span></span></span>
+                <span class="code-filename">terminal</span>
+              </div>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre"><code>git clone https://github.com/Diyu04/try-this-repo.git &amp;&amp; cd try-this-repo/examples/hono
+npm install &amp;&amp; npm run typecheck &amp;&amp; npm run bench</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="guide-pager" aria-label="Pagination">
+        <a href="./duckdb.html" class="pager-link">
+          <span class="pager-kicker">&larr; Previous Guide</span>
+          <span class="pager-title">DuckDB 2.0: 10M UPI Rows in 35.7ms</span>
+        </a>
+        <a href="./doc-rag-edge-stack.html" class="pager-link" style="text-align:right;">
+          <span class="pager-kicker">Next: Stack Recipe #1 &rarr;</span>
+          <span class="pager-title">MarkItDown + DuckDB + Hono RAG API</span>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="sticky-toc" aria-label="On this page">
+      <div class="sticky-toc-title">On This Page</div>
+      <ul class="sticky-toc-list">
+        <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
+        <li><a href="#code-spotlight" class="sticky-toc-link">CodeHike Spotlight</a></li>
+        <li><a href="#mental-model" class="sticky-toc-link">Type-Flow Diagram</a></li>
+        <li><a href="#live-sim" class="sticky-toc-link">Live 200/400 Simulator</a></li>
+        <li><a href="#gotchas" class="sticky-toc-link">3 Gotchas That Bit Me</a></li>
+        <li><a href="#when-to-use" class="sticky-toc-link">Try It in 2 Minutes</a></li>
+      </ul>
+    </aside>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -325,6 +326,15 @@ Zod 400 Guardrail : HTTP 400 -&gt; field 'promptTokens': Number must be greater 
     </div>
   </footer>
 
+  <script>
+    window.HONO_CH_NOTES = {
+      "1": "<strong>Step 1 &middot; Runtime + Compile-Time Contract:</strong> <code>QuoteSchema</code> rejects negative or >950K token counts with HTTP 400 at runtime <em>and</em> generates the TypeScript input interface.",
+      "2": "<strong>Step 2 &middot; Chained Route Handler:</strong> Chaining <code>.post(...)</code> directly onto <code>new Hono()</code> lets <code>c.req.valid('json')</code> infer exact field types while recording the JSON return shape.",
+      "3": "<strong>Step 3 &middot; Zero-Codegen Type Export:</strong> One line (<code>export type AppType = typeof app</code>) exports your entire API contract—no OpenAPI YAML or watcher scripts.",
+      "4": "<strong>Step 4 &middot; Socket-Free Typed Client:</strong> Passing <code>{ fetch: app.request }</code> lets Vitest or benchmarks call typed routes in ~9 microseconds with zero open TCP ports!",
+      "all": "<strong>Full Picture:</strong> 15 lines of TypeScript give you Zod input validation, typed REST handlers, and end-to-end client autocomplete."
+    };
+  </script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

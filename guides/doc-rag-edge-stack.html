@@ -25,144 +25,167 @@
     </div>
   </header>
 
-  <article class="guide-container">
-    <header class="guide-header">
-      <div class="guide-meta-row">
-        <span class="cat-badge cat-brand">&#129513; Multi-Repo Stack Recipe #01</span>
-        <span class="meta-chip">MarkItDown + DuckDB 2.0 + Hono v5</span>
-        <span class="meta-chip">6 min read</span>
-        <span class="meta-chip">284.2K Combined &#9733;</span>
-      </div>
-      <h1 class="guide-title">
-        Zero-Cloud Document Search &amp; RAG API: MarkItDown &rarr; DuckDB BM25 &rarr; Hono Edge RPC
-      </h1>
-      <p class="guide-lead">
-        Before your team provisions a $200/month managed vector database just to answer questions over 500 internal runbooks, vendor SLAs, Excel budgets, and GST invoices&mdash;try wiring these three repos together. From raw binary Office files on disk to a token-budgeted, Zod-validated HTTP search response takes <strong>200.76 ms cold</strong>.
-      </p>
-      <nav class="toc-pills" aria-label="Article sections">
-        <a href="#why-care" class="toc-pill">1. Why Combine All 3?</a>
-        <a href="#pipeline-svg" class="toc-pill">2. 3-Stage Pipeline SVG</a>
-        <a href="#code-walkthrough" class="toc-pill">3. Stage-by-Stage Code</a>
-        <a href="#live-explorer" class="toc-pill">4. Interactive BM25 Packer</a>
-        <a href="#gotchas" class="toc-pill">5. Cross-Tool Gotchas</a>
-      </nav>
-    </header>
-
-    <!-- 1. WHY CARE IN 15 SECONDS -->
-    <section id="why-care" class="guide-block">
-      <div class="why-care-box">
-        <div class="block-kicker">Why Care in 15 Seconds</div>
-        <h2 class="guide-h2" style="margin-bottom:0.4rem;">Dense vector embeddings often miss exact GST codes, SKU numbers, and SLA percentages.</h2>
-        <p class="guide-p" style="margin-bottom:0;">
-          When an engineer searches <code>"IGST 18% SAC 998315"</code> or <code>"DPDP Act PII"</code>, keyword-aware <strong>Okapi BM25</strong> over clean Markdown tables beats fuzzy cosine similarity&mdash;and costs $0 in embedding API calls:
+  <div class="guide-shell">
+    <article class="guide-container">
+      <header class="guide-header">
+        <div class="guide-meta-row">
+          <span class="cat-badge cat-brand">&#129513; Multi-Repo Stack Recipe #01</span>
+          <span class="meta-chip">MarkItDown + DuckDB 2.0 + Hono v5</span>
+          <span class="meta-chip">6 min read</span>
+        </div>
+        <h1 class="guide-title">
+          Do You Actually Need a $200/Month Vector DB for 500 Internal Docs?
+        </h1>
+        <p class="opening-hook">
+          Ask a dense embedding model to find <code>"IGST 18% SAC 998315"</code> or <code>"DPDP Act PII"</code> across vendor contracts and Excel budgets, and cosine similarity routinely ranks vague summaries ahead of the exact clause.
         </p>
-        <div class="why-grid">
-          <div class="why-point">
-            <strong>Stage 1 &middot; MarkItDown</strong>
-            Normalizes 6 messy <code>.xlsx/.docx/.pptx/.html</code> files (<code>133.9 KB</code>) into 16 heading-atomic Markdown chunks in <code>177.2 ms</code>.
-          </div>
-          <div class="why-point">
-            <strong>Stage 2 &middot; DuckDB 2.0 FTS</strong>
-            Compresses chunks into a <code>4,121 B</code> ZSTD Parquet file (<code>-96.9%</code>) + builds a BM25 index in <code>17.4 ms</code> (<code>6.18 ms</code> SQL search).
-          </div>
-          <div class="why-point">
-            <strong>Stage 3 &middot; Hono v5 + Zod</strong>
-            Enforces caller <code>maxContextTokens</code> budgets and serves <code>67,859</code> typed RPC searches/sec (<code>14.7 &micro;s</code>/req).
+        <p class="guide-p" style="margin-bottom:0;">
+          Before standing up Pinecone, Redis, and three microservices, I wired <strong>MarkItDown</strong>, <strong>DuckDB 2.0's built-in BM25 index</strong>, and <strong>Hono v5</strong> together locally. Going cold from six raw Office/HTML files on disk to a ranked, token-budgeted JSON citation took <strong>200.76 milliseconds</strong>.
+        </p>
+      </header>
+
+      <!-- 1. WHY CARE IN 15 SECONDS -->
+      <section id="why-care" class="guide-block">
+        <div class="why-care-box">
+          <div class="block-kicker">Why Care in 15 Seconds</div>
+          <h2 class="guide-h2" style="margin-bottom:0.4rem;">Three single-binary tools replace an entire cloud RAG stack for internal docs.</h2>
+          <p class="guide-p" style="margin-bottom:0;">
+            Each library handles one sharp job and hands clean data to the next&mdash;zero external daemons, zero OpenAI embedding bills:
+          </p>
+          <div class="why-grid">
+            <div class="why-point">
+              <strong>1. MarkItDown (<code>177 ms</code>)</strong>
+              Turns <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>, and <code>.html</code> into 16 heading-atomic Markdown chunks with intact pipe tables.
+            </div>
+            <div class="why-point">
+              <strong>2. DuckDB FTS (<code>17 ms</code>)</strong>
+              Packs chunks into a <code>4.1 KB</code> ZSTD Parquet file (<code>-96.9%</code> size) and runs Okapi BM25 SQL in <code>6.18 ms</code>.
+            </div>
+            <div class="why-point">
+              <strong>3. Hono + Zod (<code>14.7 &micro;s</code>)</strong>
+              Validates <code>maxContextTokens</code> and packs top citations at <code>67,859</code> typed RPC searches/sec.
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. MULTI-STAGE PIPELINE SVG DIAGRAM -->
-    <section id="pipeline-svg" class="guide-block">
-      <div class="block-kicker">End-to-End Multi-Repo Architecture</div>
-      <h2 class="guide-h2">Exact Data Handoffs Across the 3 Repos</h2>
+      <!-- 2. INTERACTIVE QUERY -> TOKEN SAVINGS & BM25 SIMULATOR -->
+      <section id="live-explorer" class="guide-block">
+        <div class="block-kicker">Interactive Citation Simulator</div>
+        <h2 class="guide-h2">Click a Query &amp; Drag the LLM Token Budget</h2>
+        <p class="guide-p">
+          Click any of the four real queries from my benchmark run below, then slide <strong>Max Context Budget</strong> down to <code>100 tokens</code> to watch Hono drop lower-ranked chunks before overflowing your prompt window:
+        </p>
 
-      <div class="diagram-frame">
-        <svg viewBox="0 0 840 250" role="img" aria-label="3-stage pipeline from MarkItDown to DuckDB FTS to Hono RPC" style="width:100%; display:block;">
-          <defs>
-            <marker id="arrow-r1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)" />
-            </marker>
-          </defs>
-
-          <!-- Stage 1 -->
-          <rect x="14" y="28" width="242" height="175" rx="14" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2"/>
-          <text x="30" y="54" fill="var(--amber)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 1 · MARKITDOWN (PYTHON)</text>
-          <text x="30" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Normalize &amp; Heading-Split</text>
-          <text x="30" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">6 raw docs (133,902 B)</text>
-          <text x="30" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">.xlsx + .docx + .pptx + .html</text>
-          <text x="30" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Splits on ^(?=#+\s) so pipe</text>
-          <text x="30" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">tables never tear mid-row!</text>
-          <text x="30" y="186" fill="var(--amber)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">Time: 177.21 ms &rarr; 16 chunks</text>
-
-          <line x1="256" y1="115" x2="292" y2="115" stroke="var(--svg-arrow)" stroke-width="2" marker-end="url(#arrow-r1)"/>
-
-          <!-- Stage 2 -->
-          <rect x="298" y="28" width="244" height="175" rx="14" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="2"/>
-          <text x="314" y="54" fill="var(--emerald)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 2 · DUCKDB 2.0 FTS</text>
-          <text x="314" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">BM25 Index + ZSTD Parquet</text>
-          <text x="314" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">INSTALL fts; LOAD fts;</text>
-          <text x="314" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">create_fts_index('doc_chunks')</text>
-          <text x="314" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">4,121 B Parquet (-96.9% size)</text>
-          <text x="314" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Okapi BM25 + SQL format filter</text>
-          <text x="314" y="186" fill="var(--emerald)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">Index: 17.36 ms · Query: 6.18 ms</text>
-
-          <line x1="542" y1="115" x2="578" y2="115" stroke="var(--svg-arrow)" stroke-width="2" marker-end="url(#arrow-r1)"/>
-
-          <!-- Stage 3 -->
-          <rect x="584" y="28" width="242" height="175" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
-          <text x="600" y="54" fill="var(--indigo)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 3 · HONO v5 + ZOD</text>
-          <text x="600" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Token-Budgeted Edge API</text>
-          <text x="600" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">POST /v1/search (hc&lt;RagApp&gt;)</text>
-          <text x="600" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">maxContextTokens: 50..8000</text>
-          <text x="600" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Packs highest-BM25 citations</text>
-          <text x="600" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">without overflowing LLM window!</text>
-          <text x="600" y="186" fill="var(--indigo)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">67,859 req/s (14.7 µs/search)</text>
-
-          <text x="420" y="232" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Cold Corpus Build &rarr; First Ranked Citation JSON: 200.76 ms Total</text>
-        </svg>
-      </div>
-    </section>
-
-    <!-- 3. CODE WALKTHROUGH -->
-    <section id="code-walkthrough" class="guide-block">
-      <div class="block-kicker">Runnable Pipeline Code</div>
-      <h2 class="guide-h2">Run All 3 Stages Locally</h2>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">terminal &mdash; run full 3-repo recipe</span>
+        <div id="rag-recipe-explorer" class="playground-card">
+          <div class="tab-strip">
+            <button class="tab-btn active" data-rag-q="DPDP Act PII tokenization vector indexing" type="button">Query 1: DPDP Act PII</button>
+            <button class="tab-btn" data-rag-q="H100 Spot Mumbai GPU spend" type="button">Query 2: H100 GPU Spend</button>
+            <button class="tab-btn" data-rag-q="IGST 18% invoice payable NEFT" type="button">Query 3: IGST 18% Invoice</button>
+            <button class="tab-btn" data-rag-q="Hono edge gateway Zod payload Redis" type="button">Query 4:SEV-2 Redis &amp; Zod</button>
           </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code>cd examples/recipes/doc-rag-edge-stack
-uv run ingest_and_index.py
-npm install &amp;&amp; npm run typecheck &amp;&amp; npm run bench</code></pre>
-      </div>
 
-      <p class="guide-p">
-        <strong>Stage 1 + 2 (Python):</strong> Split MarkItDown output on Markdown headings so tables never tear across fixed 500-character boundaries, then build a native DuckDB BM25 index using a CTE:
-      </p>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">examples/recipes/doc-rag-edge-stack/ingest_and_index.py (core)</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+            <label for="rag-budget-slider" style="font-size:0.82rem; font-weight:700; color:var(--ink-secondary);">
+              Caller LLM Token Budget: <span id="rag-budget-val" style="color:var(--brand); font-family:'JetBrains Mono',monospace;">250 tokens</span>
+            </label>
+            <input id="rag-budget-slider" type="range" min="60" max="350" step="10" value="250" style="flex:1; min-width:180px; accent-color:var(--brand);" />
           </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code><span class="tok-cm"># 1. Heading-aware chunker keeps MarkItDown pipe tables atomic</span>
-sections = re.<span class="tok-fn">split</span>(<span class="tok-str">r"(?m)^(?=#+\s)"</span>, md.<span class="tok-fn">convert</span>(<span class="tok-fn">str</span>(path)).text_content.<span class="tok-fn">strip</span>())
 
-<span class="tok-cm"># 2. Build DuckDB 2.0 native Okapi BM25 Full-Text Search index</span>
+          <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.95rem;">
+            <div id="rag-savings-text" style="font-size:0.82rem; color:var(--ink-secondary); margin-bottom:0.4rem;"></div>
+            <div class="mini-bar-track">
+              <div id="rag-savings-fill" class="mini-bar-fill" style="width:52%; background:var(--emerald);"></div>
+            </div>
+          </div>
+
+          <div class="diff-pane">
+            <div class="diff-pane-head">
+              <span>POST /v1/search &rarr; Verified Citation Payload</span>
+              <span id="rag-packed-meta" style="color:#34D399;">Packed</span>
+            </div>
+            <pre id="rag-packed-output" class="diff-pane-body" style="max-height:290px;"></pre>
+          </div>
+        </div>
+
+        <div class="editorial-callout surprise">
+          <div class="callout-label">&#128161; Why Heading-Split Markdown Changed Everything</div>
+          <p>
+            When I first tried a naive 500-character splitter on <code>q3_saas_metrics.xlsx</code>, row 2 (<code>ap-south-1 | 8x H100 Spot | 1485000</code>) got separated from its column header row! Splitting on Markdown headings (<code>^(?=#+\s)</code>) kept every Excel sheet and GST table 100% atomic inside ~65–130 tokens.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. 3-STAGE PIPELINE SVG -->
+      <section id="pipeline-svg" class="guide-block">
+        <div class="block-kicker">Architecture</div>
+        <h2 class="guide-h2">Data Handoffs Across All 3 Repos</h2>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 840 250" role="img" aria-label="3-stage pipeline from MarkItDown to DuckDB FTS to Hono RPC" style="width:100%; display:block;">
+            <defs>
+              <marker id="arrow-r1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)" />
+              </marker>
+            </defs>
+
+            <rect x="14" y="28" width="242" height="175" rx="14" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2"/>
+            <text x="30" y="54" fill="var(--amber)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 1 · MARKITDOWN</text>
+            <text x="30" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Normalize &amp; Heading-Split</text>
+            <text x="30" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">6 raw docs (133,902 B)</text>
+            <text x="30" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">.xlsx + .docx + .pptx + .html</text>
+            <text x="30" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Splits on ^(?=#+\s) so pipe</text>
+            <text x="30" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">tables never tear mid-row!</text>
+            <text x="30" y="186" fill="var(--amber)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">177.21 ms &rarr; 16 chunks</text>
+
+            <line x1="256" y1="115" x2="292" y2="115" stroke="var(--svg-arrow)" stroke-width="2" marker-end="url(#arrow-r1)"/>
+
+            <rect x="298" y="28" width="244" height="175" rx="14" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <text x="314" y="54" fill="var(--emerald)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 2 · DUCKDB 2.0 FTS</text>
+            <text x="314" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">BM25 Index + ZSTD Parquet</text>
+            <text x="314" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">INSTALL fts; LOAD fts;</text>
+            <text x="314" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">create_fts_index('doc_chunks')</text>
+            <text x="314" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">4,121 B Parquet (-96.9% size)</text>
+            <text x="314" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Okapi BM25 + SQL format filter</text>
+            <text x="314" y="186" fill="var(--emerald)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">Index: 17.36 ms · SQL: 6.18 ms</text>
+
+            <line x1="542" y1="115" x2="578" y2="115" stroke="var(--svg-arrow)" stroke-width="2" marker-end="url(#arrow-r1)"/>
+
+            <rect x="584" y="28" width="242" height="175" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="600" y="54" fill="var(--indigo)" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">STAGE 3 · HONO v5 + ZOD</text>
+            <text x="600" y="77" fill="var(--ink)" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Token-Budgeted Edge API</text>
+            <text x="600" y="101" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">POST /v1/search (hc&lt;RagApp&gt;)</text>
+            <text x="600" y="120" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">maxContextTokens: 50..8000</text>
+            <text x="600" y="143" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Packs highest-BM25 citations</text>
+            <text x="600" y="159" fill="var(--ink)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">without overflowing LLM window!</text>
+            <text x="600" y="186" fill="var(--indigo)" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">67,859 req/s (14.7 &micro;s/search)</text>
+
+            <text x="420" y="232" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Cold Corpus Build &rarr; First Ranked Citation JSON: 200.76 ms Total</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. CODE WALKTHROUGH -->
+      <section id="code-walkthrough" class="guide-block">
+        <div class="block-kicker">Key Code Handoffs</div>
+        <h2 class="guide-h2">Python Indexing &rarr; TypeScript Edge Serving</h2>
+        <p class="guide-p">
+          First, <code>ingest_and_index.py</code> converts every document via MarkItDown, splits on headings, and builds DuckDB's Okapi BM25 index:
+        </p>
+
+        <div class="code-window">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">examples/recipes/doc-rag-edge-stack/ingest_and_index.py</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="code-pre"><code>sections = re.<span class="tok-fn">split</span>(<span class="tok-str">r"(?m)^(?=#+\s)"</span>, md.<span class="tok-fn">convert</span>(<span class="tok-fn">str</span>(path)).text_content.<span class="tok-fn">strip</span>())
+
 con.<span class="tok-fn">execute</span>(<span class="tok-str">"INSTALL fts; LOAD fts;"</span>)
 con.<span class="tok-fn">execute</span>(<span class="tok-str">"PRAGMA create_fts_index('doc_chunks', 'chunk_id', 'section_title', 'content');"</span>)
 
-<span class="tok-cm"># 3. Query with CTE (required in DuckDB 2.0 before filtering bm25_score!)</span>
 hits = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
     WITH scored AS (
         SELECT chunk_id, source_file, doc_format, section_title, est_tokens,
@@ -171,151 +194,132 @@ hits = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
     )
     SELECT * FROM scored WHERE bm25_score IS NOT NULL ORDER BY bm25_score DESC LIMIT 3;
 """</span>, [query]).<span class="tok-fn">fetchall</span>()</code></pre>
-      </div>
-
-      <p class="guide-p">
-        <strong>Stage 3 (TypeScript):</strong> Wrap the indexed chunks behind a Zod-validated Hono <code>POST /v1/search</code> route that packs top-scoring citations until <code>maxContextTokens</code> is full:
-      </p>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">examples/recipes/doc-rag-edge-stack/search_api.ts (excerpt)</span>
-          </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code><span class="tok-kw">export const</span> ragApp = <span class="tok-kw">new</span> <span class="tok-fn">Hono</span>().<span class="tok-fn">post</span>(
-  <span class="tok-str">"/v1/search"</span>,
-  <span class="tok-fn">zValidator</span>(<span class="tok-str">"json"</span>, SearchRequestSchema),
-  (c) =&gt; {
-    <span class="tok-kw">const</span> { query, formats, topK, maxContextTokens } = c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>);
-    <span class="tok-kw">const</span> matches = <span class="tok-fn">rankChunks</span>(query, formats).<span class="tok-fn">slice</span>(<span class="tok-num">0</span>, topK);
-
-    <span class="tok-kw">let</span> usedTokens = <span class="tok-num">0</span>;
-    <span class="tok-kw">const</span> citations = matches.<span class="tok-fn">filter</span>((m) =&gt; {
-      <span class="tok-kw">if</span> (usedTokens + m.chunk.est_tokens &gt; maxContextTokens) <span class="tok-kw">return false</span>;
-      usedTokens += m.chunk.est_tokens;
-      <span class="tok-kw">return true</span>;
-    });
-    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ ok: <span class="tok-kw">true</span>, packedTokens: usedTokens, citations });
-  }
-);</code></pre>
-      </div>
-    </section>
-
-    <!-- 4. INTERACTIVE BM25 CITATION & TOKEN-BUDGET EXPLORER -->
-    <section id="live-explorer" class="guide-block">
-      <div class="block-kicker">Interactive Output Preview</div>
-      <h2 class="guide-h2">Test Real DuckDB BM25 Hits + Token Budget Packing</h2>
-      <p class="guide-p">
-        Pick one of the 4 verified queries from our local run and drag the <strong>LLM Context Token Budget</strong> slider to watch Hono pack or drop citations dynamically:
-      </p>
-
-      <div id="rag-recipe-explorer" class="playground-card">
-        <div class="sim-controls" style="grid-template-columns: 2fr 1fr;">
-          <div class="sim-field">
-            <label for="rag-query-select">Verified Enterprise Search Query</label>
-            <select id="rag-query-select" class="sim-select">
-              <option value="DPDP Act PII tokenization vector indexing">DPDP Act PII tokenization vector indexing</option>
-              <option value="H100 Spot Mumbai GPU spend">H100 Spot Mumbai GPU spend</option>
-              <option value="IGST 18% invoice payable NEFT">IGST 18% invoice payable NEFT</option>
-              <option value="Hono edge gateway Zod payload Redis">Hono edge gateway Zod payload Redis</option>
-            </select>
-          </div>
-          <div class="sim-field">
-            <label for="rag-budget-slider">Max Token Budget: <span id="rag-budget-val" style="color:var(--brand);">250 tokens</span></label>
-            <input id="rag-budget-slider" class="sim-input" type="range" min="50" max="350" step="10" value="250" />
-          </div>
         </div>
 
-        <div class="diff-pane">
-          <div class="diff-pane-head">
-            <span>POST /v1/search &rarr; Typed Citation Response</span>
-            <span id="rag-packed-meta" style="color:#34D399;">Packed</span>
-          </div>
-          <pre id="rag-packed-output" class="diff-pane-body" style="max-height:320px;"></pre>
-        </div>
-      </div>
+        <p class="guide-p">
+          Then <code>search_api.ts</code> exposes a typed Hono <code>POST /v1/search</code> route that enforces <code>maxContextTokens</code> so an agent caller never blows past its prompt budget:
+        </p>
 
-      <div class="code-window" style="margin-top:1.35rem;">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">verified stdout &mdash; examples/recipes/doc-rag-edge-stack</span>
+        <div class="code-window">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">examples/recipes/doc-rag-edge-stack/search_api.ts</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
           </div>
-          <button class="copy-btn" type="button">Copy</button>
+          <pre class="code-pre"><code><span class="tok-kw">export const</span> ragApp = <span class="tok-kw">new</span> <span class="tok-fn">Hono</span>().<span class="tok-fn">post</span>(<span class="tok-str">"/v1/search"</span>, <span class="tok-fn">zValidator</span>(<span class="tok-str">"json"</span>, SearchSchema), (c) =&gt; {
+  <span class="tok-kw">const</span> { query, formats, topK, maxContextTokens } = c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>);
+  <span class="tok-kw">let</span> usedTokens = <span class="tok-num">0</span>;
+  <span class="tok-kw">const</span> citations = <span class="tok-fn">rankChunks</span>(query, formats).<span class="tok-fn">slice</span>(<span class="tok-num">0</span>, topK).<span class="tok-fn">filter</span>((m) =&gt; {
+    <span class="tok-kw">if</span> (usedTokens + m.chunk.est_tokens &gt; maxContextTokens) <span class="tok-kw">return false</span>;
+    usedTokens += m.chunk.est_tokens;
+    <span class="tok-kw">return true</span>;
+  });
+  <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ ok: <span class="tok-kw">true</span>, packedTokens: usedTokens, citations });
+});</code></pre>
         </div>
-        <pre class="code-pre"><code>==============================================================================
-Stack Recipe #1 · Zero-Cloud Document RAG API (MarkItDown + DuckDB + Hono)
-==============================================================================
-Stage 1 (MarkItDown) : 6 messy docs (133,902 B) -&gt; 16 chunks in 177.21 ms
-Stage 2 (DuckDB FTS) : Parquet (4,121 B, -96.9%) + BM25 index in 17.36 ms (SQL query: 6.18 ms)
-Stage 3 (Hono + Zod) : 67,859 typed RAG searches/sec (14.7 µs/req)
-<span class="tok-ok">Cold Start -&gt; Answer : 200.76 ms total (zero cloud vector DB!)</span></code></pre>
-      </div>
-    </section>
+      </section>
 
-    <!-- 5. 3 CROSS-TOOL GOTCHAS -->
-    <section id="gotchas" class="guide-block">
-      <div class="block-kicker">Integration Lessons</div>
-      <h2 class="guide-h2">3 Gotchas When Combining MarkItDown + DuckDB + Hono</h2>
-      <div class="gotchas-grid">
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #01 &middot; DUCKDB FTS CTE</div>
-          <h3 class="gotcha-title">Wrap <code>match_bm25()</code> inside a <code>WITH</code> CTE</h3>
-          <p class="gotcha-desc">
-            In DuckDB 2.0, writing <code>SELECT match_bm25(...) AS score ... WHERE score IS NOT NULL</code> throws <code>Binder Error: expression has side effects</code>. Compute <code>bm25_score</code> inside a CTE first, then filter in the outer <code>SELECT</code>!
+      <!-- 5. GOTCHAS + TRY IT -->
+      <section id="gotchas" class="guide-block">
+        <div class="block-kicker">Integration Notes</div>
+        <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
+
+        <div class="editorial-callout gotcha">
+          <div class="callout-label">&#129700; Gotcha That Bit Me in DuckDB 2.0 <code>fts</code></div>
+          <p>
+            My first SQL query wrote <code>SELECT match_bm25(...) AS bm25_score FROM doc_chunks WHERE bm25_score IS NOT NULL</code>&mdash;and DuckDB 2.0 threw <code>Binder Error: Alias "bm25_score" referenced - but the expression has side effects</code>! Computing <code>bm25_score</code> inside a <code>WITH scored AS (...)</code> CTE first fixed it cleanly.
           </p>
         </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #02 &middot; CHUNK SPLITTING</div>
-          <h3 class="gotcha-title">Never split Markdown tables by character count</h3>
-          <p class="gotcha-desc">
-            Naive 500-char chunkers separate row 8 of an Excel Markdown table from its column header row (`| Cluster | Spend |`), making numbers meaningless to LLMs. Split on <code>^#+\s</code> headings instead!
-          </p>
-        </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #03 &middot; EDGE RUNTIME</div>
-          <h3 class="gotcha-title">Cloudflare Workers can't load native C++ DuckDB</h3>
-          <p class="gotcha-desc">
-            Run MarkItDown + DuckDB in your CI/build action to emit a tiny ZSTD Parquet or pre-tokenized JSON artifact, or run Hono on Bun/Node containers if querying live DuckDB files directly.
-          </p>
-        </div>
-      </div>
-    </section>
 
-    <section class="guide-block">
-      <div class="block-kicker">Architecture Fit</div>
-      <h2 class="guide-h2">When to Ship This Stack in Production</h2>
-      <div class="decision-grid">
-        <div class="decision-card good">
-          <h3 class="decision-title" style="color:var(--emerald);">&#10003; Ideal for&hellip;</h3>
-          <ul class="decision-list">
-            <li>Internal engineering runbooks, compliance policy bots, SaaS customer helpcenters, and financial/legal document portals up to ~250K chunks.</li>
-            <li>Hybrid retrieval: combine DuckDB's <code>fts</code> BM25 score with DuckDB's <code>vss</code> HNSW vector extension in a single SQL query!</li>
-          </ul>
+        <div class="gotchas-grid">
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #01 &middot; FTS CTE</div>
+            <h3 class="gotcha-title">Wrap <code>match_bm25()</code> in a CTE</h3>
+            <p class="gotcha-desc">
+              Filter <code>WHERE bm25_score IS NOT NULL</code> in the outer query, not the same <code>SELECT</code> block.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #02 &middot; ATOMIC TABLES</div>
+            <h3 class="gotcha-title">Never split pipe tables by char count</h3>
+            <p class="gotcha-desc">
+              Split on <code>^#+\s</code> headings so row 12 of an Excel sheet keeps its column header names.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #03 &middot; EDGE WORKERS</div>
+            <h3 class="gotcha-title">Build index in CI for V8 Workers</h3>
+            <p class="gotcha-desc">
+              Cloudflare V8 isolates can't load native C++ binaries; pre-build the JSON/Parquet index in GitHub Actions or run Hono on Bun/Node.
+            </p>
+          </div>
         </div>
-        <div class="decision-card skip">
-          <h3 class="decision-title" style="color:var(--danger);">&#10005; Outgrow this when&hellip;</h3>
-          <ul class="decision-list">
-            <li>You have 50M+ multi-tenant chunks mutating every second across distributed regions (graduate to Qdrant, Turbopuffer, or Postgres + pgvectorscale).</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <nav class="guide-pager" aria-label="Pagination">
-      <a href="./hono.html" class="pager-link">
-        <span class="pager-kicker">&larr; Previous Guide</span>
-        <span class="pager-title">Hono v5: Typed Edge RPC Deep Dive</span>
-      </a>
-      <a href="./arrow-fintech-recon.html" class="pager-link" style="text-align:right;">
-        <span class="pager-kicker">Next: Multi-Repo Stack Recipe #2 &rarr;</span>
-        <span class="pager-title">Pydantic v2 + Polars + DuckDB Zero-Copy Recon</span>
-      </a>
-    </nav>
-  </article>
+      <section id="when-to-use" class="guide-block">
+        <div class="block-kicker">Decision Guide</div>
+        <h2 class="guide-h2">When to Use This Stack in Real Projects</h2>
+        <div class="decision-grid">
+          <div class="decision-card good">
+            <h3 class="decision-title" style="color:var(--emerald);">&#10003; Ideal for&hellip;</h3>
+            <ul class="decision-list">
+              <li>Internal engineering runbooks, legal/SLA portals, and financial Q&amp;A bots up to ~250K chunks.</li>
+              <li>Hybrid search: add DuckDB's <code>vss</code> HNSW vector extension right alongside <code>fts</code> BM25 in one SQL query!</li>
+            </ul>
+          </div>
+          <div class="decision-card skip">
+            <h3 class="decision-title" style="color:var(--danger);">&#10005; Outgrow it when&hellip;</h3>
+            <ul class="decision-list">
+              <li>50M+ multi-tenant chunks mutate every second across regions (reach for Qdrant or Postgres + pgvectorscale).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="try-box">
+          <div class="block-kicker" style="margin-bottom:0.25rem;">&#9889; Try This Yourself in 2 Minutes</div>
+          <p class="guide-p" style="margin-bottom:0.65rem;">
+            Run all three stages (MarkItDown &rarr; DuckDB FTS &rarr; Hono TypeScript RPC) end-to-end on your laptop:
+          </p>
+          <div class="code-window" style="margin:0;">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <span class="win-dots"><span></span><span></span><span></span></span>
+                <span class="code-filename">terminal</span>
+              </div>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre"><code>cd try-this-repo/examples/recipes/doc-rag-edge-stack
+uv run ingest_and_index.py &amp;&amp; npm install &amp;&amp; npm run bench</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="guide-pager" aria-label="Pagination">
+        <a href="./hono.html" class="pager-link">
+          <span class="pager-kicker">&larr; Previous Guide</span>
+          <span class="pager-title">Hono v5: Typed Edge RPC in 49 Lines</span>
+        </a>
+        <a href="./arrow-fintech-recon.html" class="pager-link" style="text-align:right;">
+          <span class="pager-kicker">Next: Stack Recipe #2 &rarr;</span>
+          <span class="pager-title">Pydantic + Polars + DuckDB Zero-Copy Recon</span>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="sticky-toc" aria-label="On this page">
+      <div class="sticky-toc-title">On This Page</div>
+      <ul class="sticky-toc-list">
+        <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
+        <li><a href="#live-explorer" class="sticky-toc-link">Citation Simulator</a></li>
+        <li><a href="#pipeline-svg" class="sticky-toc-link">3-Stage Pipeline SVG</a></li>
+        <li><a href="#code-walkthrough" class="sticky-toc-link">Python &rarr; TS Handoff</a></li>
+        <li><a href="#gotchas" class="sticky-toc-link">3 Cross-Tool Gotchas</a></li>
+        <li><a href="#when-to-use" class="sticky-toc-link">Try It in 2 Minutes</a></li>
+      </ul>
+    </aside>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">

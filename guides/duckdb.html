@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuckDB 2.0 in 5 Minutes (1M UPI Rows in 8.6ms) — Try This Repo</title>
-  <meta name="description" content="Hands-on visual benchmark of DuckDB 2.0 vs SQLite3 vs Python on 1,000,000 Indian UPI transactions: 8.6ms Parquet window SQL, 67.8x faster than Python." />
+  <title>DuckDB 2.0 in 5 Minutes (10M UPI Rows in 35.7ms) — Try This Repo</title>
+  <meta name="description" content="Hands-on visual benchmark of DuckDB 2.0 vs SQLite3 vs Python across 100K, 1M, and 10M Indian UPI transactions: 8.6ms on 1M rows, 35.7ms on 10M rows." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
@@ -25,155 +25,163 @@
     </div>
   </header>
 
-  <article class="guide-container">
-    <header class="guide-header">
-      <div class="guide-meta-row">
-        <span class="cat-badge cat-emerald">Fast Data &amp; SQL</span>
-        <span class="meta-chip">duckdb/duckdb &middot; v2.0.1</span>
-        <span class="meta-chip">5 min read</span>
-        <span class="meta-chip">1,000,000 Rows Tested Locally</span>
-      </div>
-      <h1 class="guide-title">
-        DuckDB 2.0: Query 1,000,000 Indian UPI Rows in 8.6 Milliseconds (Zero Server)
-      </h1>
-      <p class="guide-lead">
-        SQLite changed software forever by embedding a row-store OLTP database inside every app. DuckDB does the exact same trick for <strong>columnar analytics</strong>&mdash;turning a single Python script into a vectorized OLAP engine that eats 60 MB CSVs and Parquet files before a cloud warehouse even finishes TLS handshake.
-      </p>
-      <nav class="toc-pills" aria-label="Article sections">
-        <a href="#why-care" class="toc-pill">1. Why Care (15s)</a>
-        <a href="#mental-model" class="toc-pill">2. Row vs Columnar SVG</a>
-        <a href="#run-it" class="toc-pill">3. Modern SQL Superpowers</a>
-        <a href="#live-race" class="toc-pill">4. 1M-Row Benchmark Race</a>
-        <a href="#gotchas" class="toc-pill">5. 3 Beginner Gotchas</a>
-      </nav>
-    </header>
-
-    <!-- 1. WHY CARE IN 15 SECONDS -->
-    <section id="why-care" class="guide-block">
-      <div class="why-care-box" style="border-left-color:var(--emerald);">
-        <div class="block-kicker" style="color:var(--emerald);">Why Care in 15 Seconds</div>
-        <h2 class="guide-h2" style="margin-bottom:0.4rem;">Most "Big Data" fits comfortably on your laptop&mdash;your tools were just reading it sideways.</h2>
-        <p class="guide-p" style="margin-bottom:0;">
-          When you aggregate 3 columns out of a 1,000,000-row table, SQLite and Python <code>csv.reader</code> still step through every byte of every row sequentially. DuckDB reads compressed columnar vectors across all CPU cores in parallel&mdash;skipping untouched columns completely.
+  <div class="guide-shell">
+    <article class="guide-container">
+      <header class="guide-header">
+        <div class="guide-meta-row">
+          <span class="cat-badge cat-emerald">Fast Data &amp; SQL</span>
+          <span class="meta-chip">duckdb/duckdb &middot; v2.0.1</span>
+          <span class="meta-chip">5 min read</span>
+        </div>
+        <h1 class="guide-title">
+          I Expected SQLite to Be 5x Slower on a Million UPI Rows. It Was 160x Slower.
+        </h1>
+        <p class="opening-hook">
+          Whenever someone complained that Python or SQLite felt sluggish on a 500 MB CSV, my reflex used to be: "Guess we need Postgres or Spark." Turns out my laptop wasn't out of horsepower&mdash;my tools were just reading the table sideways.
         </p>
-        <div class="why-grid">
-          <div class="why-point">
-            <strong>8.6 ms vs 1,377 ms</strong>
-            160.4x faster than SQLite end-to-end (and 48.6x faster than an already-imported warm SQLite table!).
-          </div>
-          <div class="why-point">
-            <strong>9.6x Storage Diet</strong>
-            1-line <code>COPY ... TO 'upi.parquet' (COMPRESSION ZSTD)</code> shrank our 60.71 MB CSV to <code>6.32 MB</code>.
-          </div>
-          <div class="why-point">
-            <strong>Ergonomic SQL (<code>QUALIFY</code>)</strong>
-            Filter window functions directly with <code>QUALIFY rank = 1</code> + <code>COUNT(*) FILTER (WHERE ...)</code>.
+        <p class="guide-p" style="margin-bottom:0;">
+          To see where the curve actually bends, I generated realistic Indian UPI transaction tables at <strong>100K</strong>, <strong>1M</strong>, and <strong>10M rows</strong> on my Mac and raced pure Python, SQLite3, and <code>duckdb</code> v2.0.1 head-to-head with zero database server running.
+        </p>
+      </header>
+
+      <!-- 1. WHY CARE IN 15 SECONDS -->
+      <section id="why-care" class="guide-block">
+        <div class="why-care-box" style="border-left-color:var(--emerald);">
+          <div class="block-kicker" style="color:var(--emerald);">Why Care in 15 Seconds</div>
+          <h2 class="guide-h2" style="margin-bottom:0.4rem;">SQLite is for finding one user's row. DuckDB is for summing ten million of them.</h2>
+          <p class="guide-p" style="margin-bottom:0;">
+            Both live inside your Python or Node process (<code>pip install duckdb</code>, zero daemon). But DuckDB stores data in compressed <strong>columns</strong> instead of rows, executing SIMD vector instructions across every CPU core at once.
+          </p>
+          <div class="why-grid">
+            <div class="why-point">
+              <strong>1M Rows in 8.6 ms</strong>
+              67.8x faster than a Python loop and 48.6x faster than an already-loaded warm SQLite table.
+            </div>
+            <div class="why-point">
+              <strong>10M Rows in 35.7 ms</strong>
+              At half a gigabyte (<code>495.6 MB</code> CSV), SQLite took <code>11.63 sec</code>. DuckDB Parquet took <code>0.035 sec</code> (<code>325.8x</code>!).
+            </div>
+            <div class="why-point">
+              <strong>9.6x Storage Diet</strong>
+              One SQL <code>COPY</code> command shrank our 60.71 MB CSV down to a <code>6.32 MB</code> ZSTD Parquet file.
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. INLINE SVG MENTAL MODEL DIAGRAM -->
-    <section id="mental-model" class="guide-block">
-      <div class="block-kicker">Mental Model</div>
-      <h2 class="guide-h2">Why SQLite Takes 417ms While DuckDB Takes 8.6ms</h2>
-      <p class="guide-p">
-        Both engines live in-process with zero network hop. The 48x gap comes down to <strong>memory layout + SIMD vectorization</strong>:
-      </p>
+      <!-- 2. INTERACTIVE ROW SCALE EXPLORER (SAM ROSE STYLE!) -->
+      <section id="live-race" class="guide-block">
+        <div class="block-kicker">Interactive Row Scale Explorer</div>
+        <h2 class="guide-h2">Play With Scale: 100K &rarr; 1M &rarr; 10M Rows</h2>
+        <p class="guide-p">
+          Every bar below comes from a real local run on Apple Silicon (<code>Darwin arm64</code>, Python 3.12). Click <strong>100K</strong>, <strong>1M</strong>, and <strong>10M Rows</strong>&mdash;and toggle <strong>Warm SQL Only</strong> to verify that DuckDB still wins by ~50x–117x even after SQLite finishes importing!
+        </p>
 
-      <div class="diagram-frame">
-        <svg viewBox="0 0 820 265" role="img" aria-label="Row store vs DuckDB vectorized columnar execution diagram" style="width:100%; display:block;">
-          <!-- Left Side: Row-Oriented (SQLite / Python CSV) -->
-          <rect x="18" y="18" width="372" height="228" rx="14" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-          <text x="38" y="46" fill="var(--danger)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">ROW-BY-ROW SCAN (SQLite / Python Loop)</text>
-          <text x="38" y="67" fill="var(--ink-secondary)" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Must step across unused text columns on every single row:</text>
-
-          <!-- Row blocks -->
-          <g font-family="JetBrains Mono, monospace" font-size="10.5">
-            <rect x="38" y="84" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
-            <text x="48" y="103" fill="var(--ink-muted)">UTR001 |</text>
-            <text x="112" y="103" fill="var(--ink)" font-weight="700">BLR-HSR | CRED |</text>
-            <text x="232" y="103" fill="var(--ink-muted)">Food |</text>
-            <text x="278" y="103" fill="var(--ink)" font-weight="700">₹840.50</text>
-
-            <rect x="38" y="122" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
-            <text x="48" y="141" fill="var(--ink-muted)">UTR002 |</text>
-            <text x="112" y="141" fill="var(--ink)" font-weight="700">MUM-BKC | GPay |</text>
-            <text x="232" y="141" fill="var(--ink-muted)">Fuel |</text>
-            <text x="278" y="141" fill="var(--ink)" font-weight="700">₹2190.0</text>
-
-            <rect x="38" y="160" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
-            <text x="48" y="179" fill="var(--ink-muted)">... x 1,000,000 tuple-at-a-time CPU branches</text>
-          </g>
-          <text x="38" y="222" fill="var(--danger)" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">Python: 582.1 ms  ·  SQLite E2E: 1,377.0 ms</text>
-
-          <!-- Right Side: DuckDB Columnar Vectorized -->
-          <rect x="416" y="18" width="386" height="228" rx="14" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="2"/>
-          <text x="436" y="46" fill="var(--emerald)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">DUCKDB 2.0 + ZSTD PARQUET (COLUMNAR SIMD)</text>
-          <text x="436" y="67" fill="var(--ink-secondary)" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Reads ONLY needed columns in 2,048-value CPU cache vectors:</text>
-
-          <!-- Column blocks -->
-          <rect x="436" y="84" width="66" height="98" rx="7" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-dasharray="4 3" opacity="0.55"/>
-          <text x="469" y="126" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="JetBrains Mono, monospace">utr_id</text>
-          <text x="469" y="144" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">SKIPPED</text>
-
-          <rect x="512" y="84" width="84" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
-          <text x="554" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">corridor</text>
-          <text x="554" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">Dict-Encoded</text>
-          <text x="554" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">6 ints!</text>
-
-          <rect x="606" y="84" width="82" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
-          <text x="647" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">amount_inr</text>
-          <text x="647" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">SIMD Sum</text>
-          <text x="647" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">Multi-Core</text>
-
-          <rect x="698" y="84" width="84" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
-          <text x="740" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">latency_ms</text>
-          <text x="740" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">p95 Quantile</text>
-          <text x="740" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">+ QUALIFY</text>
-
-          <text x="436" y="222" fill="var(--emerald)" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace">DuckDB Parquet + Window: 8.6 ms (67.8x faster!)</text>
-        </svg>
-        <div class="diagram-caption">
-          Projection pushdown skips <code>utr_id</code> and <code>category</code> on disk; dictionary encoding turns repeated city strings into tiny integer IDs.
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. RUNNABLE INSTALL & MODERN SQL -->
-    <section id="run-it" class="guide-block">
-      <div class="block-kicker">Hands-On in 60 Seconds</div>
-      <h2 class="guide-h2">Step 1: Zero-Server Install + Friendly SQL Superpowers</h2>
-
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">terminal &mdash; isolated uv sandbox</span>
+        <div id="duckdb-race" class="playground-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
+            <div class="tab-strip" style="margin-bottom:0;">
+              <button class="tab-btn" data-duck-scale="100k" type="button">100,000 Rows</button>
+              <button class="tab-btn active" data-duck-scale="1m" type="button">1,000,000 Rows</button>
+              <button class="tab-btn" data-duck-scale="10m" type="button">10,000,000 Rows</button>
+            </div>
+            <div class="tab-strip" style="margin-bottom:0;">
+              <button class="tab-btn active" data-duck-mode="e2e" type="button">End-to-End</button>
+              <button class="tab-btn" data-duck-mode="warm" type="button">Warm SQL Only</button>
+            </div>
           </div>
-          <button class="copy-btn" type="button">Copy</button>
+
+          <div id="duck-storage-pill" style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:9px; padding:0.55rem 0.85rem; font-size:0.83rem; margin-bottom:0.75rem; color:var(--ink-secondary);"></div>
+          <p id="duck-mode-caption" style="font-size:0.85rem; color:var(--ink-muted); margin:0 0 0.75rem;"></p>
+          <div id="duck-bars-wrap" class="bench-list"></div>
         </div>
-        <pre class="code-pre"><code>mkdir try-duckdb &amp;&amp; cd try-duckdb
-uv venv &amp;&amp; uv pip install <span class="tok-str">"duckdb&gt;=2.0.0"</span></code></pre>
-      </div>
 
-      <p class="guide-p">
-        Look how clean DuckDB's modern SQL dialect is compared to legacy Postgres/SQLite boilerplate: <code>read_parquet()</code> directly in <code>FROM</code>, inline <code>FILTER (WHERE ...)</code> aggregates, exact <code>quantile_cont</code> p95 latency, and <code>QUALIFY</code> to grab the #1 UPI app per corridor without an extra outer subquery:
-      </p>
+        <div class="editorial-callout surprise">
+          <div class="callout-label">&#128161; What Actually Surprised Me</div>
+          <p>
+            Going 10x bigger from <strong>1M rows to 10M rows</strong> made SQLite take 10x longer (<code>1.38s</code> &rarr; <code>11.63s</code>), while DuckDB Parquet barely blinked (<code>8.6 ms</code> &rarr; <code>35.7 ms</code>). At 1M rows, most of that 8.6 ms was just thread-pool startup overhead&mdash;all 10 CPU cores weren't even breaking a sweat yet!
+          </p>
+        </div>
+      </section>
 
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="code-bar-left">
-            <span class="win-dots"><span></span><span></span><span></span></span>
-            <span class="code-filename">examples/duckdb/benchmark_upi.py (excerpt)</span>
+      <!-- 3. ROW VS COLUMNAR MENTAL MODEL SVG -->
+      <section id="mental-model" class="guide-block">
+        <div class="block-kicker">Under the Hood</div>
+        <h2 class="guide-h2">Why Reading Sideways Wastes 90% of Your CPU Cache</h2>
+        <p class="guide-p">
+          Our query only touches <code>corridor</code>, <code>psp_app</code>, <code>amount_inr</code>, and <code>latency_ms</code>. Watch what happens in CPU L1 cache when SQLite steps row-by-row versus DuckDB scanning tight 2,048-value column vectors:
+        </p>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 820 265" role="img" aria-label="Row store vs DuckDB vectorized columnar execution diagram" style="width:100%; display:block;">
+            <rect x="18" y="18" width="372" height="228" rx="14" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="38" y="46" fill="var(--danger)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">ROW-BY-ROW SCAN (SQLite / Python Loop)</text>
+            <text x="38" y="67" fill="var(--ink-secondary)" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Drags unused UTR &amp; category strings into CPU cache:</text>
+
+            <g font-family="JetBrains Mono, monospace" font-size="10.5">
+              <rect x="38" y="84" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
+              <text x="48" y="103" fill="var(--ink-muted)">UTR001 |</text>
+              <text x="112" y="103" fill="var(--ink)" font-weight="700">BLR-HSR | CRED |</text>
+              <text x="232" y="103" fill="var(--ink-muted)">Food |</text>
+              <text x="278" y="103" fill="var(--ink)" font-weight="700">&#8377;840.50</text>
+
+              <rect x="38" y="122" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
+              <text x="48" y="141" fill="var(--ink-muted)">UTR002 |</text>
+              <text x="112" y="141" fill="var(--ink)" font-weight="700">MUM-BKC | GPay |</text>
+              <text x="232" y="141" fill="var(--ink-muted)">Fuel |</text>
+              <text x="278" y="141" fill="var(--ink)" font-weight="700">&#8377;2190.0</text>
+
+              <rect x="38" y="160" width="332" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)"/>
+              <text x="48" y="179" fill="var(--ink-muted)">... x 1,000,000 tuple-at-a-time branches</text>
+            </g>
+            <text x="38" y="222" fill="var(--danger)" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">1M Rows: 582 ms Python · 1,377 ms SQLite</text>
+
+            <rect x="416" y="18" width="386" height="228" rx="14" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <text x="436" y="46" fill="var(--emerald)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">DUCKDB 2.0 + ZSTD PARQUET (COLUMNAR SIMD)</text>
+            <text x="436" y="67" fill="var(--ink-secondary)" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Skips unused columns on disk; sums vectors in parallel:</text>
+
+            <rect x="436" y="84" width="66" height="98" rx="7" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-dasharray="4 3" opacity="0.55"/>
+            <text x="469" y="126" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="JetBrains Mono, monospace">utr_id</text>
+            <text x="469" y="144" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">SKIPPED</text>
+
+            <rect x="512" y="84" width="84" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
+            <text x="554" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">corridor</text>
+            <text x="554" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">Dict IDs</text>
+            <text x="554" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">0..5 ints</text>
+
+            <rect x="606" y="84" width="82" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
+            <text x="647" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">amount_inr</text>
+            <text x="647" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">SIMD Sum</text>
+            <text x="647" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">All Cores</text>
+
+            <rect x="698" y="84" width="84" height="98" rx="7" fill="var(--svg-node)" stroke="var(--emerald)" stroke-width="1.6"/>
+            <text x="740" y="108" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">latency_ms</text>
+            <text x="740" y="128" text-anchor="middle" fill="var(--emerald)" font-size="9.5" font-family="JetBrains Mono, monospace">p95 +</text>
+            <text x="740" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">QUALIFY</text>
+
+            <text x="436" y="222" fill="var(--emerald)" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace">1M Rows: 8.6 ms · 10M Rows: 35.7 ms</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. RUNNABLE SQL & OUTPUT -->
+      <section id="run-it" class="guide-block">
+        <div class="block-kicker">Friendly SQL</div>
+        <h2 class="guide-h2">Look How Clean <code>QUALIFY</code> &amp; <code>FILTER</code> Make Analytics SQL</h2>
+        <p class="guide-p">
+          In Postgres or SQLite, grabbing the #1 payment app per city requires wrapping window functions in an extra subquery. DuckDB lets you filter window ranks directly with <code>QUALIFY</code>:
+        </p>
+
+        <div class="code-window">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">examples/duckdb/benchmark_upi.py (core query)</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
           </div>
-          <button class="copy-btn" type="button">Copy</button>
-        </div>
-        <pre class="code-pre"><code><span class="tok-kw">import</span> duckdb
+          <pre class="code-pre"><code><span class="tok-kw">import</span> duckdb
 
-con = duckdb.<span class="tok-fn">connect</span>()  <span class="tok-cm"># In-memory, multi-threaded by default!</span>
-
-<span class="tok-cm"># Convert 60.71 MB CSV -&gt; 6.32 MB ZSTD Parquet in one SQL statement</span>
+con = duckdb.<span class="tok-fn">connect</span>()
 con.<span class="tok-fn">execute</span>(<span class="tok-str">"COPY (SELECT * FROM read_csv('upi_1m.csv')) TO 'upi_1m.parquet' (COMPRESSION ZSTD);"</span>)
 
 leaders = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
@@ -192,136 +200,152 @@ leaders = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
     QUALIFY rnk = 1
     ORDER BY gmv_crores DESC;
 """</span>).<span class="tok-fn">fetchall</span>()</code></pre>
-      </div>
-    </section>
-
-    <!-- 4. INTERACTIVE BENCHMARK RACE + CORRIDOR LEADERS -->
-    <section id="live-race" class="guide-block">
-      <div class="block-kicker">Verified 1,000,000-Row Race</div>
-      <h2 class="guide-h2">Compare End-to-End vs Warm Query Latency</h2>
-      <p class="guide-p">
-        Some blogs cheat by comparing DuckDB Parquet against SQLite's cold CSV import without showing SQLite's warm query time. Toggle both views below&mdash;DuckDB wins by <strong>160.4x end-to-end</strong> and still crushes an already-loaded warm SQLite table by <strong>48.6x</strong>:
-      </p>
-
-      <div id="duckdb-race" class="playground-card">
-        <div class="tab-strip">
-          <button class="tab-btn active" data-duck-mode="e2e" type="button">End-to-End (File on Disk &rarr; Answer)</button>
-          <button class="tab-btn" data-duck-mode="warm" type="button">Warm Engine Only (Pre-Loaded SQLite vs DuckDB)</button>
         </div>
-        <p id="duck-mode-caption" style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 0.8rem;"></p>
-        <div id="duck-bars-wrap" class="bench-list"></div>
-      </div>
 
-      <div class="table-scroll" style="margin-top:1.25rem;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>UPI Corridor (#1 Rank via QUALIFY)</th>
-              <th>Top PSP App</th>
-              <th>Successful Txns</th>
-              <th>GMV (&#8377; Crores)</th>
-              <th>Avg Ticket</th>
-              <th>P95 Latency</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Mumbai-BKC</strong></td>
-              <td>PhonePe</td>
-              <td class="mono">31,437</td>
-              <td class="mono"><strong>&#8377;7.70 Cr</strong></td>
-              <td class="mono">&#8377;2,450.04</td>
-              <td class="mono">692 ms</td>
-            </tr>
-            <tr>
-              <td><strong>Bengaluru-Indiranagar</strong></td>
-              <td>Paytm</td>
-              <td class="mono">31,426</td>
-              <td class="mono"><strong>&#8377;7.69 Cr</strong></td>
-              <td class="mono">&#8377;2,447.31</td>
-              <td class="mono">692 ms</td>
-            </tr>
-            <tr>
-              <td><strong>Hyderabad-Hitech</strong></td>
-              <td>PhonePe</td>
-              <td class="mono">31,323</td>
-              <td class="mono"><strong>&#8377;7.65 Cr</strong></td>
-              <td class="mono">&#8377;2,442.45</td>
-              <td class="mono">692 ms</td>
-            </tr>
-            <tr>
-              <td><strong>Bengaluru-HSR</strong></td>
-              <td>CRED</td>
-              <td class="mono">30,905</td>
-              <td class="mono"><strong>&#8377;7.58 Cr</strong></td>
-              <td class="mono">&#8377;2,454.23</td>
-              <td class="mono">692 ms</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UPI Corridor (#1 via QUALIFY)</th>
+                <th>Top App</th>
+                <th>OK Txns</th>
+                <th>GMV (&#8377; Cr)</th>
+                <th>P95 Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mumbai-BKC</strong></td>
+                <td>PhonePe</td>
+                <td class="mono">31,437</td>
+                <td class="mono"><strong>&#8377;7.70 Cr</strong></td>
+                <td class="mono">692 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Bengaluru-Indiranagar</strong></td>
+                <td>Paytm</td>
+                <td class="mono">31,426</td>
+                <td class="mono"><strong>&#8377;7.69 Cr</strong></td>
+                <td class="mono">692 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Hyderabad-Hitech</strong></td>
+                <td>PhonePe</td>
+                <td class="mono">31,323</td>
+                <td class="mono"><strong>&#8377;7.65 Cr</strong></td>
+                <td class="mono">692 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Bengaluru-HSR</strong></td>
+                <td>CRED</td>
+                <td class="mono">30,905</td>
+                <td class="mono"><strong>&#8377;7.58 Cr</strong></td>
+                <td class="mono">692 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- 5. 3 GOTCHAS + WHEN TO USE -->
-    <section id="gotchas" class="guide-block">
-      <div class="block-kicker">Lessons From Running DuckDB 2.0</div>
-      <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
-      <div class="gotchas-grid">
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #01 &middot; STRICT TYPES</div>
-          <h3 class="gotcha-title"><code>hash()</code> returns <code>UBIGINT</code>&mdash;cast array indexes!</h3>
-          <p class="gotcha-desc">
-            DuckDB 2.0 enforces stricter implicit casts. Indexing a SQL list with <code>arr[1 + (hash(i) % 6)]</code> throws a Binder Error until you wrap the index in <code>CAST(... AS BIGINT)</code> (and remember SQL arrays are <strong>1-indexed</strong>!).
+      <!-- 5. GOTCHAS + TRY IT -->
+      <section id="gotchas" class="guide-block">
+        <div class="block-kicker">Field Notes</div>
+        <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
+
+        <div class="editorial-callout gotcha">
+          <div class="callout-label">&#129700; Gotcha That Bit Me on Line 21</div>
+          <p>
+            My first run crashed with <code>No function matches array_extract(VARCHAR[], UBIGINT)</code>! In DuckDB 2.0, <code>hash(i)</code> returns an unsigned 64-bit integer (<code>UBIGINT</code>), and array indexing refuses implicit unsigned casts. Wrap computed indexes in <code>CAST(... AS BIGINT)</code>&mdash;and remember SQL lists start at index <code>1</code>, not <code>0</code>!
           </p>
         </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #02 &middot; CONCURRENCY</div>
-          <h3 class="gotcha-title">Single-writer file lock across OS processes</h3>
-          <p class="gotcha-desc">
-            Multiple threads inside <em>one</em> Python/Node process can read &amp; write concurrently, but two separate Gunicorn worker processes cannot open the same <code>.duckdb</code> file RW at once. Query immutable Parquet files from workers instead!
-          </p>
-        </div>
-        <div class="gotcha-card">
-          <div class="gotcha-num">GOTCHA #03 &middot; ROW INSERTS</div>
-          <h3 class="gotcha-title">Never loop <code>INSERT INTO ... VALUES</code> 1 row at a time</h3>
-          <p class="gotcha-desc">
-            Doing 100k single-row <code>INSERT</code> calls in a loop crawls because columnar chunks flush per transaction. Bulk ingest via <code>read_parquet()</code>, <code>read_csv()</code>, or Zero-Copy Polars/Arrow DataFrames!
-          </p>
-        </div>
-      </div>
-    </section>
 
-    <section class="guide-block">
-      <div class="block-kicker">Production Decision Guide</div>
-      <h2 class="guide-h2">When to Use DuckDB in Real Projects</h2>
-      <div class="decision-grid">
-        <div class="decision-card good">
-          <h3 class="decision-title" style="color:var(--emerald);">&#10003; Reach for DuckDB when&hellip;</h3>
-          <ul class="decision-list">
-            <li>You're crunching 100K to 500M rows of logs, Parquet/CSV exports, S3 lakehouse partitions, or financial recon jobs on a single VM or laptop.</li>
-            <li>You want local CI data quality gates, fast feature engineering alongside Polars (<a href="./arrow-fintech-recon.html" style="color:var(--emerald); font-weight:700;">see Recipe #2</a>), or embedded customer-facing analytics dashboards.</li>
-          </ul>
+        <div class="gotchas-grid">
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #01 &middot; UBIGINT CAST</div>
+            <h3 class="gotcha-title">Cast <code>hash()</code> before indexing lists</h3>
+            <p class="gotcha-desc">
+              Use <code>arr[CAST(1 + (hash(i) % 6) AS BIGINT)]</code> in DuckDB 2.0's stricter binder.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #02 &middot; FILE LOCKS</div>
+            <h3 class="gotcha-title">One OS writer process per <code>.duckdb</code></h3>
+            <p class="gotcha-desc">
+              Multiple threads in one process share RW fine, but multi-worker Gunicorn servers should query immutable <code>.parquet</code> files instead.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #03 &middot; ROW INSERTS</div>
+            <h3 class="gotcha-title">Never loop single-row <code>INSERT</code>s</h3>
+            <p class="gotcha-desc">
+              Inserting 1 row per transaction starves columnar compression. Load batches via <code>read_parquet()</code>, <code>read_csv()</code>, or Polars Arrow!
+            </p>
+          </div>
         </div>
-        <div class="decision-card skip">
-          <h3 class="decision-title" style="color:var(--danger);">&#10005; Pick Postgres / SQLite when&hellip;</h3>
-          <ul class="decision-list">
-            <li>You are handling thousands of concurrent single-row <code>UPDATE users SET balance = ... WHERE id = 42</code> web app mutations per second (that's OLTP!).</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <nav class="guide-pager" aria-label="Pagination">
-      <a href="./markitdown.html" class="pager-link">
-        <span class="pager-kicker">&larr; Previous Deep Dive</span>
-        <span class="pager-title">MarkItDown: Office Docs &rarr; LLM Markdown</span>
-      </a>
-      <a href="./hono.html" class="pager-link" style="text-align:right;">
-        <span class="pager-kicker">Next Deep Dive &rarr;</span>
-        <span class="pager-title">Hono v5: Typed Edge RPC at 374K req/s</span>
-      </a>
-    </nav>
-  </article>
+      <section id="when-to-use" class="guide-block">
+        <div class="block-kicker">Decision Guide</div>
+        <h2 class="guide-h2">When to Use This in Real Projects</h2>
+        <div class="decision-grid">
+          <div class="decision-card good">
+            <h3 class="decision-title" style="color:var(--emerald);">&#10003; Reach for DuckDB when&hellip;</h3>
+            <ul class="decision-list">
+              <li>You're aggregating 100K to 500M rows of logs, S3 Parquet files, or recon reports on a laptop or single VM.</li>
+              <li>You want fast SQL windowing &amp; <code>ASOF JOIN</code> right on top of Polars/Arrow DataFrames (<a href="./arrow-fintech-recon.html" style="color:var(--emerald); font-weight:700;">see Recipe #2</a>).</li>
+            </ul>
+          </div>
+          <div class="decision-card skip">
+            <h3 class="decision-title" style="color:var(--danger);">&#10005; Stick to Postgres / SQLite when&hellip;</h3>
+            <ul class="decision-list">
+              <li>You handle thousands of concurrent single-row <code>UPDATE accounts SET balance = ...</code> checkout transactions per second.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="try-box">
+          <div class="block-kicker" style="margin-bottom:0.25rem;">&#9889; Try This Yourself in 2 Minutes</div>
+          <p class="guide-p" style="margin-bottom:0.65rem;">
+            Generate 1,000,000 UPI rows locally and race Python vs SQLite vs DuckDB on your own CPU:
+          </p>
+          <div class="code-window" style="margin:0;">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <span class="win-dots"><span></span><span></span><span></span></span>
+                <span class="code-filename">terminal</span>
+              </div>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre"><code>git clone https://github.com/Diyu04/try-this-repo.git &amp;&amp; cd try-this-repo
+uv run --project examples/duckdb examples/duckdb/benchmark_upi.py</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="guide-pager" aria-label="Pagination">
+        <a href="./markitdown.html" class="pager-link">
+          <span class="pager-kicker">&larr; Previous Guide</span>
+          <span class="pager-title">MarkItDown: Cut 97% of Doc Bloat</span>
+        </a>
+        <a href="./hono.html" class="pager-link" style="text-align:right;">
+          <span class="pager-kicker">Next Guide &rarr;</span>
+          <span class="pager-title">Hono v5: Typed Edge RPC in 49 Lines</span>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="sticky-toc" aria-label="On this page">
+      <div class="sticky-toc-title">On This Page</div>
+      <ul class="sticky-toc-list">
+        <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
+        <li><a href="#live-race" class="sticky-toc-link">Row Scale Explorer</a></li>
+        <li><a href="#mental-model" class="sticky-toc-link">Row vs Columnar SVG</a></li>
+        <li><a href="#run-it" class="sticky-toc-link">QUALIFY SQL &amp; Results</a></li>
+        <li><a href="#gotchas" class="sticky-toc-link">3 Gotchas That Bit Me</a></li>
+        <li><a href="#when-to-use" class="sticky-toc-link">Try It in 2 Minutes</a></li>
+      </ul>
+    </aside>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -335,22 +359,65 @@ leaders = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
   </footer>
 
   <script>
-    window.DUCKDB_MODES = {
-      e2e: {
-        caption: "Starting from raw data on disk to sorted analytical top-corridor rollup (1,000,000 rows):",
-        rows: [
-          { label: "SQLite3 (CSV Import + GROUP BY)", ms: 1377.0, color: "#94A3B8", badge: "" },
-          { label: "Pure Python 3.12 (csv.reader + defaultdict)", ms: 582.1, color: "#F59E0B", badge: "" },
-          { label: "DuckDB 2.0 Direct read_csv() (Zero Import!)", ms: 35.3, color: "#0EA5E9", badge: "39x vs SQLite" },
-          { label: "DuckDB 2.0 read_parquet() + p95 + QUALIFY", ms: 8.6, color: "#10B981", badge: "160.4x faster!" }
+    window.DUCKDB_SCALE_DATA = {
+      "100k": {
+        csvMb: "4.96",
+        pqMb: "0.39",
+        compX: "12.7",
+        caption: {
+          e2e: "100,000 UPI rows (measured locally on Darwin arm64): even on small 5 MB files, zero-copy Parquet wins by 25.6x:",
+          warm: "100,000 UPI rows (warm engine query only): DuckDB scans compressed vectors 7.9x faster than warm SQLite:"
+        },
+        e2e: [
+          { label: "SQLite3 (CSV Import + GROUP BY)", ms: 105.1, color: "#94A3B8", badge: "" },
+          { label: "Pure Python 3.12 (csv.reader loop)", ms: 52.3, color: "#F59E0B", badge: "" },
+          { label: "DuckDB 2.0 Direct read_csv()", ms: 22.4, color: "#0EA5E9", badge: "4.7x vs SQLite" },
+          { label: "DuckDB 2.0 Parquet + p95 + QUALIFY", ms: 4.1, color: "#10B981", badge: "25.6x faster!" }
+        ],
+        warm: [
+          { label: "Warm SQLite3 (Query Only)", ms: 32.4, color: "#94A3B8", badge: "" },
+          { label: "DuckDB 2.0 Direct read_csv()", ms: 22.4, color: "#0EA5E9", badge: "1.4x faster" },
+          { label: "DuckDB 2.0 ZSTD Parquet + Window SQL", ms: 4.1, color: "#10B981", badge: "7.9x faster!" }
         ]
       },
-      warm: {
-        caption: "Comparing pure SQL query execution after SQLite has already finished importing all 1M rows:",
-        rows: [
-          { label: "Warm SQLite3 (Table Already Indexed in DB)", ms: 417.0, color: "#94A3B8", badge: "" },
+      "1m": {
+        csvMb: "60.71",
+        pqMb: "6.32",
+        compX: "9.6",
+        caption: {
+          e2e: "1,000,000 UPI rows (60.71 MB CSV): SQLite passes 1.37 seconds while DuckDB finishes in 8.6 milliseconds:",
+          warm: "1,000,000 UPI rows (warm engine query only): DuckDB beats an already-loaded SQLite table by 48.6x:"
+        },
+        e2e: [
+          { label: "SQLite3 (CSV Import + GROUP BY)", ms: 1377.0, color: "#94A3B8", badge: "" },
+          { label: "Pure Python 3.12 (csv.reader loop)", ms: 582.1, color: "#F59E0B", badge: "" },
+          { label: "DuckDB 2.0 Direct read_csv()", ms: 35.3, color: "#0EA5E9", badge: "39x vs SQLite" },
+          { label: "DuckDB 2.0 Parquet + p95 + QUALIFY", ms: 8.6, color: "#10B981", badge: "160.4x faster!" }
+        ],
+        warm: [
+          { label: "Warm SQLite3 (Query Only)", ms: 417.0, color: "#94A3B8", badge: "" },
           { label: "DuckDB 2.0 Direct read_csv()", ms: 35.3, color: "#0EA5E9", badge: "11.8x faster" },
           { label: "DuckDB 2.0 ZSTD Parquet + Window SQL", ms: 8.6, color: "#10B981", badge: "48.6x faster!" }
+        ]
+      },
+      "10m": {
+        csvMb: "495.63",
+        pqMb: "39.79",
+        compX: "12.5",
+        caption: {
+          e2e: "10,000,000 UPI rows (~0.5 GB CSV): SQLite takes 11.63 seconds; DuckDB Parquet finishes in 35.7 milliseconds!",
+          warm: "10,000,000 UPI rows (warm engine query only): 4.19 seconds in SQLite vs 35.7 ms in DuckDB (117.3x faster!):"
+        },
+        e2e: [
+          { label: "SQLite3 (CSV Import + GROUP BY)", ms: 11632.1, color: "#94A3B8", badge: "" },
+          { label: "Pure Python 3.12 (csv.reader loop)", ms: 5350.3, color: "#F59E0B", badge: "" },
+          { label: "DuckDB 2.0 Direct read_csv()", ms: 129.6, color: "#0EA5E9", badge: "89.8x vs SQLite" },
+          { label: "DuckDB 2.0 Parquet + p95 + QUALIFY", ms: 35.7, color: "#10B981", badge: "325.8x faster!" }
+        ],
+        warm: [
+          { label: "Warm SQLite3 (Query Only)", ms: 4187.3, color: "#94A3B8", badge: "" },
+          { label: "DuckDB 2.0 Direct read_csv()", ms: 129.6, color: "#0EA5E9", badge: "32.3x faster" },
+          { label: "DuckDB 2.0 ZSTD Parquet + Window SQL", ms: 35.7, color: "#10B981", badge: "117.3x faster!" }
         ]
       }
     };
