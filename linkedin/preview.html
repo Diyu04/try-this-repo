@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkedIn Post Preview &amp; 1-Click Copy Studio - Try This Repo</title>
-  <meta name="description" content="Exact 552px LinkedIn feed preview and clean clipboard copy studio for all 7 Try This Repo benchmark guides." />
+  <title>LinkedIn Teaser Preview &amp; Copy Studio - Try This Repo</title>
+  <meta name="description" content="Short 4-paragraph LinkedIn teaser posts and 1200x675 cards for all 7 Try This Repo benchmark guides." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="LinkedIn Post Preview Studio - Try This Repo" />
-  <meta property="og:description" content="Preview exact LinkedIn feed line wraps, 3-line fold cutoff, and copy clean text + 1200x675 cards." />
+  <meta property="og:title" content="LinkedIn Teaser Preview Studio - Try This Repo" />
+  <meta property="og:description" content="Short, punchy LinkedIn teaser posts paired with 1200x675 benchmark cards." />
   <meta property="og:url" content="https://diyu04.github.io/try-this-repo/linkedin/preview.html" />
   <meta property="og:image" content="https://diyu04.github.io/try-this-repo/assets/og-hub.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -26,13 +26,13 @@
   <link rel="stylesheet" href="../assets/styles.css" />
   <style>
     .li-studio {
-      max-width: 980px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 2rem 1.25rem 4rem;
     }
     .li-feed-card {
       max-width: 552px;
-      margin: 1.25rem auto 0;
+      margin: 1rem auto 0;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
@@ -62,21 +62,10 @@
       padding: 0 1rem 0.95rem;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--ink);
       white-space: pre-wrap;
       word-break: break-word;
-    }
-    .li-fold-tag {
-      display: block;
-      margin: 0.45rem 0;
-      padding: 0.2rem 0.55rem;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      color: var(--brand);
-      background: var(--brand-soft);
-      border-left: 3px solid var(--brand);
-      border-radius: 4px;
     }
     .li-card-img {
       display: block;
@@ -101,10 +90,10 @@
   </header>
 
   <main class="li-studio">
-    <div class="block-kicker">Exact 552px LinkedIn Feed Column</div>
-    <h1 class="section-heading" style="margin-bottom:0.35rem;">LinkedIn Post Preview &amp; Clean Copy Studio</h1>
+    <div class="block-kicker">Short Teasers &middot; Image Card Does the Heavy Lifting</div>
+    <h1 class="section-heading" style="margin-bottom:0.35rem;">LinkedIn Teaser Preview Studio</h1>
     <p class="section-sub">
-      When editing an existing post on LinkedIn: click <strong>Copy Clean Text</strong> below, select all inside LinkedIn's Edit box (<code>Cmd+A</code>, <code>Delete</code>), and paste with <strong><code>Cmd+Shift+V</code></strong> (Paste and Match Style) so LinkedIn's rich-text editor preserves every line break cleanly.
+      Short 4-paragraph teasers (~500 chars) so readers spot the 1200x675 card and click through to your live guide.
     </p>
 
     <div id="li-pack-tabs" class="tab-strip">
@@ -118,9 +107,9 @@
     </div>
 
     <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center; justify-content:center; margin-bottom:0.75rem;">
-      <button id="li-copy-plain-btn" class="action-btn primary" type="button">Copy Clean Text (Use Cmd+Shift+V)</button>
-      <button id="li-copy-html-btn" class="action-btn emerald" type="button">Copy Rich Paragraphs (Cmd+V)</button>
+      <button id="li-copy-plain-btn" class="action-btn primary" type="button">Copy Short Teaser Text</button>
       <a id="li-download-card" class="action-btn" href="./duckdb-card.png" download="duckdb-card.png">Download 1200x675 Card PNG</a>
+      <span id="li-char-count" class="meta-chip">0 chars</span>
     </div>
 
     <article class="li-feed-card">
@@ -128,7 +117,7 @@
         <div class="li-avatar">DB</div>
         <div>
           <div style="font-weight:700; font-size:0.9rem; color:var(--ink);">Diya Bajaj</div>
-          <div style="font-size:0.76rem; color:var(--ink-muted);">Software &amp; AI Engineer &middot; Bengaluru &middot; Exact 552px Feed Preview</div>
+          <div style="font-size:0.76rem; color:var(--ink-muted);">Software &amp; AI Engineer &middot; Bengaluru &middot; 552px Feed Preview</div>
         </div>
       </div>
       <div id="li-preview-text" class="li-post-body">Loading...</div>
@@ -143,30 +132,19 @@
     const imgEl = document.getElementById("li-preview-img");
     const dlLink = document.getElementById("li-download-card");
     const copyPlainBtn = document.getElementById("li-copy-plain-btn");
-    const copyHtmlBtn = document.getElementById("li-copy-html-btn");
+    const charCount = document.getElementById("li-char-count");
 
     let currentRaw = "";
     const params = new URLSearchParams(window.location.search);
     let activeSlug = params.get("slug") || "duckdb";
 
-    function escapeHtml(s) {
-      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
     async function loadPack(slug) {
       activeSlug = slug;
       tabs.forEach((b) => b.classList.toggle("active", b.dataset.liSlug === slug));
-      const res = await fetch(`./${slug}-post.md`);
+      const res = await fetch(`./${slug}-post.md`, { cache: "no-store" });
       currentRaw = (await res.text()).trim();
-
-      const lines = currentRaw.split("\n");
-      const aboveFold = escapeHtml(lines.slice(0, 3).join("\n"));
-      const belowFold = escapeHtml(lines.slice(3).join("\n"));
-      textEl.innerHTML =
-        aboveFold +
-        `<span class="li-fold-tag">--- LinkedIn "...more" fold cutoff (lines 1-2 visible in feed) ---</span>` +
-        belowFold;
-
+      textEl.textContent = currentRaw;
+      charCount.textContent = `${currentRaw.length} chars · ${currentRaw.split(/\n\n+/).length} short blocks`;
       imgEl.src = `./${slug}-card.png`;
       dlLink.href = `./${slug}-card.png`;
       dlLink.download = `${slug}-card.png`;
@@ -178,23 +156,8 @@
     copyPlainBtn.addEventListener("click", async () => {
       await navigator.clipboard.writeText(currentRaw);
       const orig = copyPlainBtn.textContent;
-      copyPlainBtn.textContent = "Copied! Press Cmd+A, Delete, then Cmd+Shift+V in LinkedIn ✓";
-      setTimeout(() => (copyPlainBtn.textContent = orig), 2400);
-    });
-
-    copyHtmlBtn.addEventListener("click", async () => {
-      const htmlParagraphs = currentRaw
-        .split("\n")
-        .map((line) => (line.trim() ? `<p>${escapeHtml(line)}</p>` : `<p><br></p>`))
-        .join("");
-      const item = new ClipboardItem({
-        "text/plain": new Blob([currentRaw], { type: "text/plain" }),
-        "text/html": new Blob([htmlParagraphs], { type: "text/html" }),
-      });
-      await navigator.clipboard.write([item]);
-      const orig = copyHtmlBtn.textContent;
-      copyHtmlBtn.textContent = "Copied Rich HTML Paragraphs ✓";
-      setTimeout(() => (copyHtmlBtn.textContent = orig), 2200);
+      copyPlainBtn.textContent = "Copied Pure Plain Text ✓";
+      setTimeout(() => (copyPlainBtn.textContent = orig), 2000);
     });
 
     loadPack(activeSlug);
