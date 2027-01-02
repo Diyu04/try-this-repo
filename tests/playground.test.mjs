@@ -11,6 +11,7 @@ import {
   searchCorpusBm25,
   tokenizeBm25,
 } from "../assets/playground.mjs";
+import { extractPostUrn, toLittleText } from "../scripts/post_linkedin.mjs";
 
 test("tokenizeBm25 strips stopwords and preserves technical identifiers", () => {
   const toks = tokenizeBm25("IGST 18% SAC 998315 in ap-south-1 for the SLA");
@@ -91,3 +92,16 @@ test("URL state helpers parse and serialize clean query strings", () => {
     "?filter=python-dx&q=pep+723"
   );
 });
+
+test("LinkedIn little-text serializer escapes reserved chars while preserving hashtag templates", () => {
+  const out = toLittleText("DuckDB (8.6 ms) vs SQLite [1,377 ms]\n#DuckDB #SQL");
+  assert.equal(
+    out,
+    "DuckDB \\(8.6 ms\\) vs SQLite \\[1,377 ms\\]\n{hashtag|\\#|DuckDB} {hashtag|\\#|SQL}"
+  );
+  assert.equal(
+    extractPostUrn("https://www.linkedin.com/feed/update/urn:li:share:7412345678901234567/"),
+    "urn:li:share:7412345678901234567"
+  );
+});
+

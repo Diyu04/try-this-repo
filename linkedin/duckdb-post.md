@@ -1,27 +1,32 @@
-I expected SQLite to be ~5x slower than DuckDB on 1,000,000 UPI rows.
-End-to-end, it was 160x slower (1,377 ms vs 8.6 ms). Even warm, it was 48.6x slower.
+I expected SQLite to be 5x slower than DuckDB on 1,000,000 UPI rows.
+It was 160x slower end-to-end (1,377 ms vs 8.6 ms), and 48.6x slower even on a warm table.
 
-SQLite isn't slow. It is a row store built for finding or updating one user's record in microseconds. My mistake was using a row store to read a 60.7 MB analytical table sideways.
+SQLite is not slow.
+It is a row store built for finding or updating one user's record in microseconds.
 
-To see where the curve bends, I generated 1M and 10M realistic Indian UPI transactions on my Mac and raced 4 approaches in Python 3.12 (no database server):
+My mistake was using a row store to scan a 60.7 MB analytical table sideways.
 
-• SQLite3 (CSV import + GROUP BY): 1,377.0 ms
-• Warm SQLite3 (already-loaded table, query only): 417.0 ms
-• Pure Python (csv.reader + defaultdict): 582.1 ms
-• DuckDB 2.0 direct read_csv() (zero import): 35.3 ms
-• DuckDB 2.0 ZSTD Parquet + exact p95 + QUALIFY RANK() = 1: 8.6 ms
+To see where the curve bends, I generated 1M and 10M realistic Indian UPI rows on my Mac and raced 4 approaches in Python 3.12 (zero database server):
 
-Notice the kicker: DuckDB actually did harder math (exact p95 latency quantile + window ranking per city corridor) and still finished in 8.6 ms, while shrinking the 60.71 MB CSV down to a 6.32 MB Parquet file (9.6x smaller).
+1. SQLite3 (CSV import + GROUP BY): 1,377.0 ms
+2. Pure Python (csv.reader loop): 582.1 ms
+3. Warm SQLite3 (query only): 417.0 ms
+4. DuckDB 2.0 direct read_csv(): 35.3 ms
+5. DuckDB 2.0 Parquet + p95 + QUALIFY: 8.6 ms
 
-When I scaled 10x to 10,000,000 rows (495.6 MB CSV -> 39.8 MB Parquet):
-• SQLite3 took 11.63 seconds.
-• DuckDB Parquet took 35.7 milliseconds (325.8x faster).
+Notice the kicker:
+DuckDB ran harder math (exact p95 latency + window ranking per city) and still finished in 8.6 ms, while shrinking the 60.7 MB CSV to a 6.3 MB Parquet file (9.6x smaller).
 
-One DuckDB 2.0 gotcha that bit me: hash() returns UBIGINT, and array indexing rejects implicit unsigned casts, so arr[1 + (hash(i) % 6)] fails until you wrap the index in CAST(... AS BIGINT) (and SQL lists are 1-indexed, not 0-indexed).
+At 10,000,000 rows (495.6 MB CSV):
+- SQLite3 took 11.63 seconds.
+- DuckDB Parquet took 35.7 milliseconds (325.8x faster).
 
-I put together a 5-minute visual guide with a Row-vs-Columnar cache diagram, a 100K/1M/10M scale explorer, and a live in-browser SQL studio where you can run QUALIFY queries yourself:
+One DuckDB 2.0 gotcha that bit me:
+hash() returns an unsigned 64-bit integer (UBIGINT), and SQL list indexing rejects implicit unsigned casts. Wrap computed list indexes in CAST(... AS BIGINT), and remember SQL lists start at 1, not 0.
 
-Live guide + SQL playground: https://diyu04.github.io/try-this-repo/guides/duckdb.html
+Full 5-minute visual guide with a Row-vs-Columnar diagram, 100K/1M/10M scale toggle, and a live in-browser SQL studio:
+
+Live guide: https://diyu04.github.io/try-this-repo/guides/duckdb.html
 Benchmark code: https://github.com/Diyu04/try-this-repo/tree/main/examples/duckdb
 
 Where has DuckDB replaced SQLite, Pandas, or Spark in your stack?

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Publish a Try This Repo LinkedIn pack (<slug>-post.md + <slug>-card.png)
+ * Publish or in-place edit a Try This Repo LinkedIn pack (<slug>-post.md + <slug>-card.png)
  * using Diya's local OAuth credentials in ~/.config/diya-linkedin/env.
+ * Never deletes posts.
  *
- * Usage (creates a brand-new post ONLY; never deletes existing posts):
+ * Usage:
  *   node scripts/post_linkedin.mjs duckdb --dry-run
- *   node scripts/post_linkedin.mjs duckdb
+ *   node scripts/post_linkedin.mjs uv
+ *   node scripts/post_linkedin.mjs duckdb --edit "urn:li:share:..."
  */
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -14,6 +16,32 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+
+/**
+ * Convert plain post text into LinkedIn Posts API `little` text format:
+ * - Preserves #Hashtag tokens as `{hashtag|\#|Hashtag}`
+ * - Escapes all 15 reserved `little` characters in literal text: | { } @ [ ] ( ) < > # \ * _ ~
+ */
+export function toLittleText(rawText) {
+  const parts = String(rawText || "").split(/(#[A-Za-z][A-Za-z0-9_]*)/g);
+  return parts
+    .map((segment) => {
+      if (/^#[A-Za-z][A-Za-z0-9_]*$/.test(segment)) {
+        return `{hashtag|\\#|${segment.slice(1)}}`;
+      }
+      return segment.replace(/([|{}@[\]()<>#\\*_~])/g, "\\$1");
+    })
+    .join("");
+}
+
+export function extractPostUrn(input) {
+  const s = String(input || "").trim();
+  const urnMatch = s.match(/urn:li:(?:ugcPost|share):\d+/);
+  if (urnMatch) return urnMatch[0];
+  throw new Error(
+    `Could not find urn:li:share:<id> or urn:li:ugcPost:<id> in "${s}". Copy "Copy link to post" or inspect the post URN.`
+  );
+}
 
 function loadToken() {
   if (process.env.LINKEDIN_ACCESS_TOKEN) {
@@ -31,13 +59,15 @@ function loadToken() {
   throw new Error(`LINKEDIN_ACCESS_TOKEN not found in ${envPath}`);
 }
 
-async function main() {
+async function runCli() {
   const args = process.argv.slice(2);
-  const slug = args.find((a) => !a.startsWith("--"));
+  const editIdx = args.indexOf("--edit");
+  const editTarget = editIdx >= 0 ? args[editIdx + 1] : null;
+  const slug = args.find((a, idx) => !a.startsWith("--") && idx !== editIdx + 1);
   const dryRun = args.includes("--dry-run");
 
   if (!slug) {
-    console.error("Usage: node scripts/post_linkedin.mjs <slug> [--dry-run]");
+    console.error("Usage: node scripts/post_linkedin.mjs <slug> [--dry-run] [--edit <urn-or-url>]");
     process.exit(1);
   }
 
@@ -52,12 +82,47 @@ async function main() {
 
   if (dryRun) {
     console.log(`[DRY RUN] Slug: ${slug}`);
+    if (editTarget) console.log(`[DRY RUN] In-place edit URN: ${extractPostUrn(editTarget)}`);
     console.log(`[DRY RUN] Card: ${cardPath} (${imageBuffer.byteLength.toLocaleString()} bytes)`);
-    console.log(`[DRY RUN] Text (${commentary.length} chars):\n---\n${commentary}\n---`);
+    console.log(`[DRY RUN] Plain Text (${commentary.length} chars):\n---\n${commentary}\n---`);
     return;
   }
 
   const token = loadToken();
+
+  // In-place update of an existing post's commentary (NEVER deletes!)
+  if (editTarget) {
+    const targetUrn = extractPostUrn(editTarget);
+    const littleCommentary = toLittleText(commentary);
+    const editRes = await fetch(
+      `https://api.linkedin.com/rest/posts/${encodeURIComponent(targetUrn)}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "X-Restli-Protocol-Version": "2.0.0",
+          "X-RestLi-Method": "PARTIAL_UPDATE",
+          "LinkedIn-Version": "202601",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          patch: {
+            $set: {
+              commentary: littleCommentary,
+            },
+          },
+        }),
+      }
+    );
+    if (!editRes.ok) {
+      throw new Error(
+        `In-place PARTIAL_UPDATE failed (HTTP ${editRes.status}): ${await editRes.text()}`
+      );
+    }
+    console.log(`Updated ${targetUrn} in-place (HTTP ${editRes.status}). Existing likes/comments preserved!`);
+    return;
+  }
+
   const authHeaders = {
     Authorization: `Bearer ${token}`,
     "X-Restli-Protocol-Version": "2.0.0",
@@ -145,7 +210,9 @@ async function main() {
   console.log(`Live URL: https://www.linkedin.com/feed/update/${postUrn}/`);
 }
 
-main().catch((err) => {
-  console.error(err.message || err);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  runCli().catch((err) => {
+    console.error(err.message || err);
+    process.exit(1);
+  });
+}

@@ -61,6 +61,7 @@ const PAGES = [
   { name: "biome", path: "/guides/biome.html" },
   { name: "doc-rag-edge-stack", path: "/guides/doc-rag-edge-stack.html" },
   { name: "arrow-fintech-recon", path: "/guides/arrow-fintech-recon.html" },
+  { name: "linkedin-preview", path: "/linkedin/preview.html" },
 ];
 
 const VIEWPORTS = [

@@ -7,9 +7,9 @@ In almost every TypeScript repo, Node reads each file twice:
 
 I generated a 120-file TypeScript project (517 KB) seeded with formatting drift and 60 real lint bugs (== loose equality and var hoisting) and raced Prettier v3.10 + ESLint v9.39 against Biome v1.9.4 on Apple Silicon:
 
-• Prettier + ESLint sequential CI gate: 1,347.73 ms
-• Biome format alone: 120.20 ms (4.6x faster than Prettier, 97% compatibility)
-• Biome check (format + import sort + 60 lint errors caught): 127.57 ms (10.6x faster)
+- Prettier + ESLint sequential CI gate: 1,347.73 ms
+- Biome format alone: 120.20 ms (4.6x faster than Prettier, 97% compatibility)
+- Biome check (format + import sort + 60 lint errors caught): 127.57 ms (10.6x faster)
 
 One 25-line biome.json replaces 5 config files and 110+ npm devDependencies by parsing once into a lossless Rust Concrete Syntax Tree across all CPU cores.
 

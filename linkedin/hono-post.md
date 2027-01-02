@@ -6,9 +6,9 @@ Most TypeScript teams feel stuck between fragile OpenAPI generators that drift e
 Hono v5 (hono@5.0.7 + @hono/zod-validator) gives you a clean third option: standard Web Request/Response REST routes where TypeScript infers a typed client (hc<AppType>) with zero build steps.
 
 Verified numbers from 10,000 in-memory request cycles on Apple Silicon:
-• GET /v1/models: 26.67 ms total (374,964 req/s, 2.7 us avg)
-• POST /v1/quote (Zod schema validation + pricing math): 104.6 ms total (95,599 req/s, 9.1 us p50)
-• Socket-free CI tests: app.request('/v1/quote') runs in memory with zero localhost port clashes, and the identical file runs on Cloudflare Workers, Bun, Deno, or Node.
+- GET /v1/models: 26.67 ms total (374,964 req/s, 2.7 us avg)
+- POST /v1/quote (Zod schema validation + pricing math): 104.6 ms total (95,599 req/s, 9.1 us p50)
+- Socket-free CI tests: app.request('/v1/quote') runs in memory with zero localhost port clashes, and the identical file runs on Cloudflare Workers, Bun, Deno, or Node.
 
 The #1 beginner mistake that breaks Hono's type inference:
 Writing "const app = new Hono();" and then "app.post(...)" on a separate statement drops the route generics. Chain ".get(...).post(...)" in one expression and tsc --noEmit catches API drift immediately.

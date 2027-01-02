@@ -85,8 +85,11 @@ def main() -> None:
     elif read_png_dimensions(hub_og) != (1200, 675):
         errors.append(f"assets/og-hub.png must be 1200x675, got {read_png_dimensions(hub_og)}")
 
-    # 4. Verify index.html & all 7 guide pages
-    html_files = [ROOT / "index.html"] + [ROOT / "guides" / f"{slug}.html" for slug in GUIDES]
+    # 4. Verify index.html, linkedin/preview.html & all 7 guide pages
+    html_files = (
+        [ROOT / "index.html", ROOT / "linkedin" / "preview.html"]
+        + [ROOT / "guides" / f"{slug}.html" for slug in GUIDES]
+    )
     for hf in html_files:
         if not hf.exists():
             errors.append(f"Missing HTML page: {hf.relative_to(ROOT)}")

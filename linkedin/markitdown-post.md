@@ -5,10 +5,10 @@ Most RAG tutorials look great on clean Wikipedia paragraphs and quietly fall apa
 
 Before paying frontier LLM input prices on XML noise, I tested microsoft/markitdown (v0.1.10, 205K+ stars) in an isolated Python 3.12 sandbox:
 
-• 19.3 KB HTML GST invoice: ~4,830 raw DOM tokens -> 133 clean Markdown table tokens (-97.2%) in 2.81 ms
-• 34.1 KB PowerPoint deck: extracted hidden presenter notes under "### Notes:" in 6.80 ms
-• 2-sheet Excel budget: preserved both tabs as atomic Markdown pipe tables in 10.74 ms
-• 37.3 KB Word SLA contract: 37,265 B -> 803 B (-97.8%) offline with zero API keys
+- 19.3 KB HTML GST invoice: ~4,830 raw DOM tokens -> 133 clean Markdown table tokens (-97.2%) in 2.81 ms
+- 34.1 KB PowerPoint deck: extracted hidden presenter notes under "### Notes:" in 6.80 ms
+- 2-sheet Excel budget: preserved both tabs as atomic Markdown pipe tables in 10.74 ms
+- 37.3 KB Word SLA contract: 37,265 B -> 803 B (-97.8%) offline with zero API keys
 
 Two gotchas that bit me so they don't bite you:
 1. Static HTML elements with inline style="display:none" survive conversion because MarkItDown parses DOM structure without computing CSS layout. Strip hidden nodes first.
