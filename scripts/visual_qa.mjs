@@ -1,11 +1,11 @@
 /**
- * Playwright Visual QA Suite on http://127.0.0.1:8774
- * Verifies all 6 pages at Desktop (1440x900) & Mobile (390x844), Light & Dark themes:
- * - 0 console errors
- * - 0 uncaught page errors
- * - 0 failed network requests
+ * Playwright Visual & Interactive QA Suite on http://127.0.0.1:8774
+ * Verifies all 8 pages + feed.xml at Desktop (1440x900) & Mobile (390x844), Light & Dark themes:
+ * - 0 console errors & 0 uncaught page errors
+ * - 0 failed local network requests
  * - 0 horizontal overflow (scrollWidth <= innerWidth)
- * - Interactive controls (theme toggle, filter pills, format tabs, RPC simulator) work cleanly
+ * - Single-row mobile navbar height (<= 64px, no crooked wrapping)
+ * - Live SQL Studio, Live Okapi BM25 search, URL state sync, and new uv/Biome playgrounds work cleanly
  */
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -24,7 +24,9 @@ const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".xml": "application/rss+xml; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".md": "text/markdown; charset=utf-8",
@@ -55,6 +57,8 @@ const PAGES = [
   { name: "markitdown", path: "/guides/markitdown.html" },
   { name: "duckdb", path: "/guides/duckdb.html" },
   { name: "hono", path: "/guides/hono.html" },
+  { name: "uv", path: "/guides/uv.html" },
+  { name: "biome", path: "/guides/biome.html" },
   { name: "doc-rag-edge-stack", path: "/guides/doc-rag-edge-stack.html" },
   { name: "arrow-fintech-recon", path: "/guides/arrow-fintech-recon.html" },
 ];
@@ -66,7 +70,14 @@ const VIEWPORTS = [
 
 async function main() {
   const staticServer = await startStaticServer(ROOT, PORT);
-  console.log(`Serving Try This Repo locally at http://127.0.0.1:${PORT}`);
+  console.log(`Serving Try This Repo v1 locally at http://127.0.0.1:${PORT}`);
+
+  // Verify RSS feed endpoint serves 200 OK
+  const feedRes = await fetch(`${BASE_URL}/feed.xml`);
+  if (feedRes.status !== 200) {
+    throw new Error(`feed.xml returned HTTP ${feedRes.status}`);
+  }
+
   const pwModulePath = join(ROOT, ".qa-playwright/node_modules/playwright-core/index.mjs");
   const { chromium } = await import(pwModulePath);
   const executablePath =
@@ -80,7 +91,14 @@ async function main() {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
       deviceScaleFactor: 2,
+      colorScheme: "dark", // Even when OS prefers dark, try-this-repo must boot in Light theme by default!
     });
+
+    // Stub Cloudflare production RUM endpoint on 127.0.0.1 while keeping HTML beacon tag intact
+    await context.route("**/*cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 204, body: "" })
+    );
+
     const page = await context.newPage();
 
     page.on("console", (msg) => {
@@ -102,17 +120,24 @@ async function main() {
       const url = `${BASE_URL}${p.path}`;
       await page.goto(url, { waitUntil: "networkidle" });
 
-      // Check Light mode overflow & bounding box clipping
       const lightMetrics = await page.evaluate(() => {
         const mainEl = document.querySelector(".guide-container, .hub-container");
+        const navEl = document.querySelector(".site-nav");
         const rect = mainEl ? mainEl.getBoundingClientRect() : { left: 0, right: window.innerWidth };
         return {
+          theme: document.documentElement.getAttribute("data-theme"),
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
           rectLeft: Math.round(rect.left),
           rectRight: Math.round(rect.right),
+          navHeight: navEl ? Math.round(navEl.getBoundingClientRect().height) : 0,
         };
       });
+
+      if (lightMetrics.theme !== "light") {
+        errors.push(`[${vp.label}] Expected default light theme on ${p.path}, got ${lightMetrics.theme}`);
+      }
+
       if (
         lightMetrics.scrollWidth > lightMetrics.innerWidth ||
         lightMetrics.rectLeft < 0 ||
@@ -122,23 +147,52 @@ async function main() {
           `[${vp.label} light] Layout overflow/clip on ${p.path}: scrollW=${lightMetrics.scrollWidth}, rect=[${lightMetrics.rectLeft}, ${lightMetrics.rectRight}], innerW=${lightMetrics.innerWidth}`
         );
       }
+      if (vp.label === "mobile" && lightMetrics.navHeight > 66) {
+        errors.push(
+          `[mobile] Navbar wrapped to multiple lines on ${p.path}: height=${lightMetrics.navHeight}px (>66px)`
+        );
+      }
 
-      if (p.name === "duckdb") {
+      // Exercise interactive playgrounds & verify real DOM updates
+      if (p.name === "hub") {
+        await page.click('[data-filter="python-dx"]');
+        const urlAfter = page.url();
+        if (!urlAfter.includes("filter=python-dx")) {
+          errors.push(`[${vp.label}] Hub filter failed to sync ?filter=python-dx to URL (${urlAfter})`);
+        }
+        await page.click('[data-filter="all"]');
+      } else if (p.name === "duckdb") {
         await page.click('[data-duck-scale="10m"]');
+        const rowCount = await page.locator("#sql-result-wrap tbody tr").count();
+        if (rowCount !== 6) {
+          errors.push(`[${vp.label}] DuckDB Live SQL Studio expected 6 QUALIFY rows, got ${rowCount}`);
+        }
+        await page.click('[data-sql-preset="psp-latency"]');
+        const pspRows = await page.locator("#sql-result-wrap tbody tr").count();
+        if (pspRows !== 5) {
+          errors.push(`[${vp.label}] DuckDB Live SQL Studio preset #2 expected 5 PSP rows, got ${pspRows}`);
+        }
+      } else if (p.name === "doc-rag-edge-stack") {
+        await page.fill("#bm25-live-input", "Mumbai H100");
+        await page.locator("#rag-recipe-explorer").scrollIntoViewIfNeeded();
+        const topHit = await page.locator(".bm25-hit-card").first().textContent();
+        if (!topHit?.includes("q3_saas_metrics::s2")) {
+          errors.push(`[${vp.label}] Live BM25 search failed to rank q3_saas_metrics::s2 first for 'Mumbai H100'`);
+        }
+      } else if (p.name === "uv") {
+        await page.click('[data-uv-mode="pep723"]');
+      } else if (p.name === "biome") {
+        await page.click('[data-biome-case="2"]');
       } else if (p.name === "hono") {
         await page.click('[data-ch-step="2"]');
       } else if (p.name === "arrow-fintech-recon") {
         await page.click('[data-pipe-step="3"]');
-      } else if (p.name === "doc-rag-edge-stack") {
-        await page.click('[data-rag-q="H100 Spot Mumbai GPU spend"]');
       }
 
-      if (p.name === "hub" || p.name === "duckdb" || p.name === "hono" || p.name === "arrow-fintech-recon") {
-        await page.screenshot({
-          path: join(OUT_DIR, `${p.name}-${vp.label}-light.png`),
-          fullPage: false,
-        });
-      }
+      await page.screenshot({
+        path: join(OUT_DIR, `${p.name}-${vp.label}-light.png`),
+        fullPage: false,
+      });
 
       // Toggle Dark Mode via button & verify overflow + screenshot
       await page.click("#theme-toggle");
@@ -161,11 +215,13 @@ async function main() {
         fullPage: false,
       });
 
-      // Reset to light for next page
+      // Reset to light so localStorage returns to default for next page in same context
       await page.click("#theme-toggle");
 
       console.log(
-        `[PASS] ${p.path.padEnd(34)} | ${vp.label.padEnd(7)} (${vp.width}x${vp.height}) | overflow: 0px | light+dark OK`
+        `[PASS] ${p.path.padEnd(34)} | ${vp.label.padEnd(7)} (${vp.width}x${vp.height}) | nav:${String(
+          lightMetrics.navHeight
+        ).padStart(2)}px | overflow: 0px | light+dark OK`
       );
     }
 
@@ -180,7 +236,7 @@ async function main() {
     for (const e of errors) console.error("  - " + e);
     process.exit(1);
   }
-  console.log("\nALL 6 PAGES PASSED DESKTOP (1440x900) & MOBILE (390x844) VISUAL QA WITH 0 ERRORS & 0 OVERFLOW!");
+  console.log("\nALL 8 PAGES + RSS PASSED DESKTOP (1440x900) & MOBILE (390x844) VISUAL QA WITH 0 ERRORS & 0 OVERFLOW!");
 }
 
 main().catch((err) => {

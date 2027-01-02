@@ -1,0 +1,29 @@
+{
+  "tool": "biomejs/biome",
+  "version": "1.9.4",
+  "compared_against": {
+    "eslint": "9.39.5",
+    "prettier": "3.10.3"
+  },
+  "node": "v26.15.0",
+  "machine": "darwin arm64",
+  "workload": {
+    "typescript_files": 120,
+    "total_lines_of_code": 18930,
+    "total_source_kb": 517,
+    "dirty_files_with_bugs": 30,
+    "lint_errors_caught": 60
+  },
+  "benchmarks_ms": {
+    "prettier_check_ms": 552.99,
+    "eslint_v9_lint_ms": 794.74,
+    "prettier_plus_eslint_ci_ms": 1347.73,
+    "biome_format_only_ms": 120.2,
+    "biome_check_format_plus_lint_ms": 127.57
+  },
+  "speedups": {
+    "biome_check_vs_prettier_eslint_x": 10.6,
+    "biome_format_vs_prettier_x": 4.6,
+    "biome_check_vs_eslint_alone_x": 6.2
+  }
+}

@@ -1,11 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuckDB 2.0 in 5 Minutes (10M UPI Rows in 35.7ms) — Try This Repo</title>
-  <meta name="description" content="Hands-on visual benchmark of DuckDB 2.0 vs SQLite3 vs Python across 100K, 1M, and 10M Indian UPI transactions: 8.6ms on 1M rows, 35.7ms on 10M rows." />
+  <title>DuckDB 2.0 in 5 Minutes (10M UPI Rows in 35.7ms) - Try This Repo</title>
+  <meta name="description" content="Hands-on visual benchmark of DuckDB 2.0 vs SQLite3 vs Python across 100K, 1M, and 10M Indian UPI transactions: 8.6ms on 1M rows, 35.7ms on 10M rows, plus a live in-browser SQL studio." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="DuckDB 2.0 in 5 Minutes: 1,000,000 Indian UPI Rows in 8.6ms" />
+  <meta property="og:description" content="67.8x faster than Python CSV loops and 160.4x faster than SQLite E2E. Includes a live in-browser UPI SQL playground." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/duckdb.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/duckdb-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DuckDB 2.0 in 5 Minutes: 1,000,000 Indian UPI Rows in 8.6ms" />
+  <meta name="twitter:description" content="67.8x faster than Python CSV loops and 160.4x faster than SQLite E2E. Try the live in-browser SQL playground." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/duckdb-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
 <body>
@@ -18,7 +39,7 @@
         <span>Try This Repo</span>
       </a>
       <div class="nav-actions">
-        <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener" class="nav-link">&#9733; 44.7K on GitHub &nearr;</a>
+        <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener" class="nav-link">&#9733; 44.7K <span class="hide-mobile">on GitHub</span> &nearr;</a>
         <a href="./arrow-fintech-recon.html" class="nav-link hide-mobile">Polars + DuckDB Recipe &rarr;</a>
         <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
       </div>
@@ -37,11 +58,16 @@
           I Expected SQLite to Be 5x Slower on a Million UPI Rows. It Was 160x Slower.
         </h1>
         <p class="opening-hook">
-          Whenever someone complained that Python or SQLite felt sluggish on a 500 MB CSV, my reflex used to be: "Guess we need Postgres or Spark." Turns out my laptop wasn't out of horsepower&mdash;my tools were just reading the table sideways.
+          Whenever someone complained that Python or SQLite felt sluggish on a 500 MB CSV, my reflex used to be: "Guess we need Postgres or Spark." Turns out my laptop wasn't out of horsepower: my tools were just reading the table sideways.
         </p>
         <p class="guide-p" style="margin-bottom:0;">
           To see where the curve actually bends, I generated realistic Indian UPI transaction tables at <strong>100K</strong>, <strong>1M</strong>, and <strong>10M rows</strong> on my Mac and raced pure Python, SQLite3, and <code>duckdb</code> v2.0.1 head-to-head with zero database server running.
         </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/duckdb-card.png" download="duckdb-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="duckdb" data-bench-kind="repos">Export Benchmark JSON</button>
+        </div>
       </header>
 
       <!-- 1. WHY CARE IN 15 SECONDS -->
@@ -74,7 +100,7 @@
         <div class="block-kicker">Interactive Row Scale Explorer</div>
         <h2 class="guide-h2">Play With Scale: 100K &rarr; 1M &rarr; 10M Rows</h2>
         <p class="guide-p">
-          Every bar below comes from a real local run on Apple Silicon (<code>Darwin arm64</code>, Python 3.12). Click <strong>100K</strong>, <strong>1M</strong>, and <strong>10M Rows</strong>&mdash;and toggle <strong>Warm SQL Only</strong> to verify that DuckDB still wins by ~50x–117x even after SQLite finishes importing!
+          Every bar below comes from a real local run on Apple Silicon (<code>Darwin arm64</code>, Python 3.12). Click <strong>100K</strong>, <strong>1M</strong>, and <strong>10M Rows</strong>, and toggle <strong>Warm SQL Only</strong> to verify that DuckDB still wins by 50x to 117x even after SQLite finishes importing:
         </p>
 
         <div id="duckdb-race" class="playground-card">
@@ -98,7 +124,7 @@
         <div class="editorial-callout surprise">
           <div class="callout-label">&#128161; What Actually Surprised Me</div>
           <p>
-            Going 10x bigger from <strong>1M rows to 10M rows</strong> made SQLite take 10x longer (<code>1.38s</code> &rarr; <code>11.63s</code>), while DuckDB Parquet barely blinked (<code>8.6 ms</code> &rarr; <code>35.7 ms</code>). At 1M rows, most of that 8.6 ms was just thread-pool startup overhead&mdash;all 10 CPU cores weren't even breaking a sweat yet!
+            Going 10x bigger from <strong>1M rows to 10M rows</strong> made SQLite take 10x longer (<code>1.38s</code> &rarr; <code>11.63s</code>), while DuckDB Parquet barely blinked (<code>8.6 ms</code> &rarr; <code>35.7 ms</code>). At 1M rows, most of that 8.6 ms was just thread-pool startup overhead; all 10 CPU cores weren't even breaking a sweat yet.
           </p>
         </div>
       </section>
@@ -245,6 +271,38 @@ leaders = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
             </tbody>
           </table>
         </div>
+
+        <!-- LIVE IN-BROWSER UPI SQL STUDIO -->
+        <div id="duckdb-sql-studio" class="playground-card sql-studio-card">
+          <div class="sql-toolbar">
+            <div>
+              <div class="block-kicker" style="margin-bottom:0.15rem; color:var(--emerald);">Live In-Browser SQL Studio</div>
+              <strong style="font-size:1.02rem; color:var(--ink);">Run Real Analytical SQL on Synthetic Indian UPI Rows</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <button id="sql-boot-wasm-btn" class="action-btn emerald" type="button">Boot Full DuckDB-Wasm (100K Rows)</button>
+              <button id="sql-export-csv-btn" class="action-btn" type="button">Export CSV</button>
+            </div>
+          </div>
+
+          <div id="sql-preset-pills" class="tab-strip" style="margin-bottom:0.75rem;"></div>
+
+          <div class="sql-editor-wrap">
+            <div class="sql-editor-bar">
+              <span>Table: <code>upi_txns</code> (utr_id, corridor, psp_app, category, status, amount_inr, latency_ms)</span>
+              <span id="sql-engine-badge">Instant 5,000-Row Sandbox &middot; Cmd/Ctrl+Enter</span>
+            </div>
+            <textarea id="sql-live-input" class="sql-textarea" spellcheck="false" aria-label="Live SQL query editor"></textarea>
+          </div>
+
+          <div class="sql-status-bar">
+            <span id="sql-status-text">Ready</span>
+            <button id="sql-run-btn" class="action-btn primary" type="button">Run Query (Cmd+Enter)</button>
+          </div>
+
+          <div id="sql-error-box" class="sql-error-box" hidden></div>
+          <div id="sql-result-wrap" class="table-scroll"></div>
+        </div>
       </section>
 
       <!-- 5. GOTCHAS + TRY IT -->
@@ -255,7 +313,7 @@ leaders = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
         <div class="editorial-callout gotcha">
           <div class="callout-label">&#129700; Gotcha That Bit Me on Line 21</div>
           <p>
-            My first run crashed with <code>No function matches array_extract(VARCHAR[], UBIGINT)</code>! In DuckDB 2.0, <code>hash(i)</code> returns an unsigned 64-bit integer (<code>UBIGINT</code>), and array indexing refuses implicit unsigned casts. Wrap computed indexes in <code>CAST(... AS BIGINT)</code>&mdash;and remember SQL lists start at index <code>1</code>, not <code>0</code>!
+            My first run crashed with <code>No function matches array_extract(VARCHAR[], UBIGINT)</code>! In DuckDB 2.0, <code>hash(i)</code> returns an unsigned 64-bit integer (<code>UBIGINT</code>), and array indexing refuses implicit unsigned casts. Wrap computed indexes in <code>CAST(... AS BIGINT)</code>, and remember SQL lists start at index <code>1</code>, not <code>0</code>!
           </p>
         </div>
 
@@ -340,7 +398,7 @@ uv run --project examples/duckdb examples/duckdb/benchmark_upi.py</code></pre>
         <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
         <li><a href="#live-race" class="sticky-toc-link">Row Scale Explorer</a></li>
         <li><a href="#mental-model" class="sticky-toc-link">Row vs Columnar SVG</a></li>
-        <li><a href="#run-it" class="sticky-toc-link">QUALIFY SQL &amp; Results</a></li>
+        <li><a href="#run-it" class="sticky-toc-link">Live SQL Studio</a></li>
         <li><a href="#gotchas" class="sticky-toc-link">3 Gotchas That Bit Me</a></li>
         <li><a href="#when-to-use" class="sticky-toc-link">Try It in 2 Minutes</a></li>
       </ul>
@@ -351,7 +409,8 @@ uv run --project examples/duckdb examples/duckdb/benchmark_upi.py</code></pre>
     <div class="footer-inner">
       <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Verified on DuckDB v2.0.1</div>
       <div class="footer-links">
-        <a href="../index.html">Hub</a>
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
         <a href="./arrow-fintech-recon.html">Polars + DuckDB Arrow Recipe</a>
         <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
       </div>
@@ -422,7 +481,7 @@ uv run --project examples/duckdb examples/duckdb/benchmark_upi.py</code></pre>
       }
     };
   </script>
-  <script src="../assets/app.js"></script>
+  <script type="module" src="../assets/app.js"></script>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

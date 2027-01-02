@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biome in 5 Minutes (10.6x Faster TypeScript Lint + Format) - Try This Repo</title>
+  <meta name="description" content="Hands-on visual benchmark of biomejs/biome v1.9.4 vs ESLint v9 + Prettier v3.10 across 120 TypeScript files (18,930 LOC): 127.6ms vs 1,347.7ms (10.6x faster)." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Biome in 5 Minutes: Replace ESLint + Prettier 10.6x Faster" />
+  <meta property="og:description" content="120 TypeScript files (18,930 LOC): Prettier + ESLint v9 took 1,347.7ms across 2 AST parses. Biome checked formatting, imports &amp; 60 lint bugs in 127.6ms." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/biome.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/biome-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Biome in 5 Minutes: Replace ESLint + Prettier 10.6x Faster" />
+  <meta name="twitter:description" content="18,930 lines of TypeScript formatted and linted in 127.6ms vs 1,347.7ms for Prettier + ESLint v9." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/biome-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="brand-mark">
+        <span class="brand-icon">&larr;</span>
+        <span>Try This Repo</span>
+      </a>
+      <div class="nav-actions">
+        <a href="https://github.com/biomejs/biome" target="_blank" rel="noopener" class="nav-link">&#9733; 26.7K <span class="hide-mobile">on GitHub</span> &nearr;</a>
+        <a href="./hono.html" class="nav-link hide-mobile">Typed Edge Hono &rarr;</a>
+        <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <article class="guide-container">
+      <header class="guide-header">
+        <div class="guide-meta-row">
+          <span class="cat-badge cat-indigo">Edge &amp; Typed Web</span>
+          <span class="meta-chip">biomejs/biome &middot; v1.9.4</span>
+          <span class="meta-chip">5 min read</span>
+        </div>
+        <h1 class="guide-title">
+          Why Parse Every TypeScript File Twice? Biome Replaced ESLint + Prettier 10.6x Faster.
+        </h1>
+        <p class="opening-hook">
+          Open almost any TypeScript repo's CI pipeline and you'll watch Node read every source file twice: once for Prettier to build an AST and check whitespace, and a second time for ESLint + <code>typescript-eslint</code> to build another AST and check rules.
+        </p>
+        <p class="guide-p" style="margin-bottom:0;">
+          I generated a <strong>120-file TypeScript codebase</strong> (<code>18,930 lines</code>, <code>517 KB</code>) seeded with formatting drift and 60 real lint bugs (<code>==</code> loose equality and <code>var</code> hoisting) and raced <strong>Prettier v3.10 + ESLint v9.39</strong> against <strong>Biome v1.9.4</strong> on Apple Silicon. Biome checked everything in <strong>127.57 ms</strong> versus <strong>1,347.73 ms</strong>.
+        </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/biome-card.png" download="biome-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="biome" data-bench-kind="repos">Export Benchmark JSON</button>
+        </div>
+      </header>
+
+      <!-- 1. WHY CARE IN 15 SECONDS -->
+      <section id="why-care" class="guide-block">
+        <div class="why-care-box" style="border-left-color:var(--indigo);">
+          <div class="block-kicker" style="color:var(--indigo);">Why Care in 15 Seconds</div>
+          <h2 class="guide-h2" style="margin-bottom:0.4rem;">One 25-line <code>biome.json</code> replaces 5 config files and 110+ npm devDependencies.</h2>
+          <p class="guide-p" style="margin-bottom:0;">
+            No more <code>eslint-config-prettier</code> wars where ESLint complains about the exact line break Prettier just inserted:
+          </p>
+          <div class="why-grid">
+            <div class="why-point">
+              <strong>10.6x Faster CI Gate</strong>
+              <code>biome check</code> formatted, sorted imports, and caught 60 lint bugs in <code>127.6 ms</code> vs <code>1,347.7 ms</code>.
+            </div>
+            <div class="why-point">
+              <strong>97% Prettier Parity</strong>
+              Won the official Prettier compatibility bounty while running <code>4.6x</code> faster on format-only passes.
+            </div>
+            <div class="why-point">
+              <strong>Compiler-Grade Hints</strong>
+              Diagnostics explain <em>why</em> a pattern is risky and distinguish safe autofixes from semantic edits.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTERACTIVE DIAGNOSTIC & SCALE PLAYGROUND -->
+      <section id="live-inspector" class="guide-block">
+        <div class="block-kicker">Interactive Diagnostic Playground</div>
+        <h2 class="guide-h2">Inspect Real Fixes &amp; Scale from 120 to 2,400 Files</h2>
+        <p class="guide-p">
+          Click across three real TypeScript issues caught in our benchmark below, and scale the repo size to see how single-threaded JS AST parsing compounds in monorepos:
+        </p>
+
+        <div id="biome-inspector" class="playground-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.9rem;">
+            <div class="tab-strip" style="margin-bottom:0;">
+              <button class="tab-btn active" data-biome-case="1" type="button">1. Loose == &amp; var</button>
+              <button class="tab-btn" data-biome-case="2" type="button">2. Unsorted Imports</button>
+              <button class="tab-btn" data-biome-case="3" type="button">3. Optional Chain</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem;">
+              <label for="biome-scale-select" style="font-weight:700; color:var(--ink-muted);">Repo Size:</label>
+              <select id="biome-scale-select" class="sim-select" style="width:auto; padding:0.32rem 0.6rem;">
+                <option value="1" selected>120 files · 18.9K LOC (Measured)</option>
+                <option value="5">600 files · 95K LOC (5x)</option>
+                <option value="20">2,400 files · 380K LOC (Monorepo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="biome-bars-wrap" class="bench-list" style="margin-top:0;"></div>
+
+          <div class="diff-split" style="margin-top:1rem;">
+            <div class="diff-pane">
+              <div class="diff-pane-head">
+                <span>Dirty TypeScript Input</span>
+                <span style="color:#F87171;">Before</span>
+              </div>
+              <pre id="biome-dirty-code" class="diff-pane-body"></pre>
+            </div>
+            <div class="diff-pane">
+              <div class="diff-pane-head">
+                <span>Biome Check + Autofix</span>
+                <span id="biome-rule-badge" style="color:#34D399;">suspicious/noDoubleEquals</span>
+              </div>
+              <pre id="biome-fixed-code" class="diff-pane-body"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ARCHITECTURE SVG -->
+      <section id="mental-model" class="guide-block">
+        <div class="block-kicker">Architecture</div>
+        <h2 class="guide-h2">Two Single-Threaded JS ASTs vs One Lossless Rust CST</h2>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 820 245" role="img" aria-label="Prettier plus ESLint double AST parse vs Biome single-pass Rust CST diagram" style="width:100%; display:block;">
+            <rect x="18" y="18" width="376" height="208" rx="14" fill="var(--svg-node)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="36" y="45" fill="var(--danger)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">PRETTIER + ESLINT v9 (DOUBLE PARSE)</text>
+            <rect x="36" y="62" width="340" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border)"/>
+            <text x="50" y="83" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Pass 1: Prettier TS Parser &rarr; Doc IR</text>
+            <text x="50" y="102" fill="var(--ink-muted)" font-size="10.5" font-family="JetBrains Mono, monospace">120 files in V8 single thread: 552.99 ms</text>
+
+            <rect x="36" y="124" width="340" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border)"/>
+            <text x="50" y="145" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Pass 2: typescript-eslint AST &rarr; Rules</text>
+            <text x="50" y="164" fill="var(--ink-muted)" font-size="10.5" font-family="JetBrains Mono, monospace">Re-reads &amp; re-parses all 120 files: 794.74 ms</text>
+            <text x="36" y="206" fill="var(--danger)" font-size="12.5" font-weight="800" font-family="JetBrains Mono, monospace">Combined CI Gate: 1,347.73 ms</text>
+
+            <rect x="414" y="18" width="388" height="208" rx="14" fill="var(--indigo-bg)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="432" y="45" fill="var(--indigo)" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">BIOME v1.9.4 (SINGLE LOSSLESS RUST CST)</text>
+            <rect x="432" y="62" width="352" height="114" rx="10" fill="var(--svg-node)" stroke="var(--indigo)" stroke-width="1.5"/>
+            <text x="448" y="86" fill="var(--ink)" font-size="12" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Rowan-Style Concrete Syntax Tree (Rayon)</text>
+            <text x="448" y="108" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">&#10003; Preserves comments &amp; trivia in 1 parse</text>
+            <text x="448" y="128" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">&#10003; Runs 200+ lint rules + import sort</text>
+            <text x="448" y="148" fill="var(--ink-secondary)" font-size="11" font-family="JetBrains Mono, monospace">&#10003; Emits Prettier-compatible formatting</text>
+            <text x="432" y="206" fill="var(--emerald)" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace">Biome check (All 3 jobs): 127.57 ms ⚡</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. CONFIG + VERIFIED OUTPUT -->
+      <section id="run-it" class="guide-block">
+        <div class="block-kicker">Minimal Config</div>
+        <h2 class="guide-h2">Your Entire Setup in One <code>biome.json</code></h2>
+        <p class="guide-p">
+          Already have `.eslintrc` and `.prettierrc`? Run <code>npx @biomejs/biome migrate eslint --write</code> and <code>migrate prettier --write</code> to port your rules automatically:
+        </p>
+
+        <div class="code-window">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">examples/biome/biome.json</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="code-pre"><code>{
+  <span class="tok-str">"$schema"</span>: <span class="tok-str">"https://biomejs.dev/schemas/1.9.4/schema.json"</span>,
+  <span class="tok-str">"organizeImports"</span>: { <span class="tok-str">"enabled"</span>: <span class="tok-kw">true</span> },
+  <span class="tok-str">"formatter"</span>: { <span class="tok-str">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-str">"indentStyle"</span>: <span class="tok-str">"space"</span>, <span class="tok-str">"lineWidth"</span>: <span class="tok-num">100</span> },
+  <span class="tok-str">"linter"</span>: {
+    <span class="tok-str">"enabled"</span>: <span class="tok-kw">true</span>,
+    <span class="tok-str">"rules"</span>: {
+      <span class="tok-str">"recommended"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-str">"suspicious"</span>: { <span class="tok-str">"noDoubleEquals"</span>: <span class="tok-str">"error"</span>, <span class="tok-str">"noDebugger"</span>: <span class="tok-str">"error"</span> },
+      <span class="tok-str">"style"</span>: { <span class="tok-str">"noVar"</span>: <span class="tok-str">"error"</span> }
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-window">
+          <div class="code-bar">
+            <div class="code-bar-left">
+              <span class="win-dots"><span></span><span></span><span></span></span>
+              <span class="code-filename">verified stdout · examples/biome/benchmark.mjs</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="code-pre"><code>Biome v1.9.4 vs ESLint v9.39.5 + Prettier v3.10.3 (Darwin arm64, Node v26.15.0)
+==========================================================================
+Workload          : 120 TypeScript files (18,930 LOC, 517 KB, 60 lint bugs)
+Prettier --check  : 552.99 ms
+ESLint v9         : 794.74 ms
+Prettier + ESLint : 1347.73 ms (2 separate JS AST parses)
+<span class="tok-ok">Biome format      : 120.20 ms (4.6x faster than Prettier)</span>
+<span class="tok-ok">Biome check (All) : 127.57 ms (10.6x faster than Prettier + ESLint!)</span></code></pre>
+        </div>
+      </section>
+
+      <!-- 5. GOTCHAS + TRY IT -->
+      <section id="gotchas" class="guide-block">
+        <div class="block-kicker">Field Notes</div>
+        <h2 class="guide-h2">3 Gotchas That Bite Beginners</h2>
+
+        <div class="gotchas-grid">
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #01 &middot; TYPE RULES</div>
+            <h3 class="gotcha-title">Pair with <code>tsc --noEmit</code></h3>
+            <p class="gotcha-desc">
+              Biome stays sub-150ms by skipping full TypeScript type-graph resolution, so pair `biome check` with `tsc --noEmit` in CI for type-level guarantees.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #02 &middot; GITIGNORE</div>
+            <h3 class="gotcha-title">Enable <code>vcs.useIgnoreFile</code></h3>
+            <p class="gotcha-desc">
+              Set `"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true }` so `biome check .` skips `dist/`, `build/`, and generated bundles automatically.
+            </p>
+          </div>
+          <div class="gotcha-card">
+            <div class="gotcha-num">GOTCHA #03 &middot; SAFE VS UNSAFE</div>
+            <h3 class="gotcha-title"><code>--write</code> vs <code>--unsafe</code></h3>
+            <p class="gotcha-desc">
+              `biome check --write` only applies behavior-preserving fixes. Changing `==` to `===` changes runtime coercion, so Biome requires `--write --unsafe` or human review.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="when-to-use" class="guide-block">
+        <div class="block-kicker">Decision Guide</div>
+        <h2 class="guide-h2">When to Use This in Real Projects</h2>
+        <div class="decision-grid">
+          <div class="decision-card good">
+            <h3 class="decision-title" style="color:var(--emerald);">&#10003; Adopt Biome when&hellip;</h3>
+            <ul class="decision-list">
+              <li>You're building TypeScript, React, Hono, or Node services and want instant save-time formatting + linting from one binary.</li>
+              <li>You're tired of maintaining ESLint v9 flat-config plugin matrices across packages.</li>
+            </ul>
+          </div>
+          <div class="decision-card skip">
+            <h3 class="decision-title" style="color:var(--danger);">&#10005; Keep ESLint when&hellip;</h3>
+            <ul class="decision-list">
+              <li>You depend on Vue/Svelte/Astro template AST plugins or custom internal ESLint rules that rely on `ts.TypeChecker`.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="try-box">
+          <div class="block-kicker" style="margin-bottom:0.25rem;">&#9889; Try This Yourself in 2 Minutes</div>
+          <p class="guide-p" style="margin-bottom:0.65rem;">
+            Generate 120 dirty TypeScript files locally and race Prettier + ESLint v9 vs Biome on your machine:
+          </p>
+          <div class="code-window" style="margin:0;">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <span class="win-dots"><span></span><span></span><span></span></span>
+                <span class="code-filename">terminal</span>
+              </div>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre"><code>git clone https://github.com/Diyu04/try-this-repo.git &amp;&amp; cd try-this-repo/examples/biome
+npm install &amp;&amp; npm run bench</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="guide-pager" aria-label="Pagination">
+        <a href="./uv.html" class="pager-link">
+          <span class="pager-kicker">&larr; Previous Guide</span>
+          <span class="pager-title">Astral uv: 29.8x Faster Python Envs</span>
+        </a>
+        <a href="./doc-rag-edge-stack.html" class="pager-link" style="text-align:right;">
+          <span class="pager-kicker">Stack Recipe #1 &rarr;</span>
+          <span class="pager-title">Zero-Cloud Doc RAG in 200ms Cold</span>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="sticky-toc" aria-label="On this page">
+      <div class="sticky-toc-title">On This Page</div>
+      <ul class="sticky-toc-list">
+        <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
+        <li><a href="#live-inspector" class="sticky-toc-link">Live Diagnostic Playground</a></li>
+        <li><a href="#mental-model" class="sticky-toc-link">Single CST Architecture</a></li>
+        <li><a href="#run-it" class="sticky-toc-link">25-Line biome.json</a></li>
+        <li><a href="#gotchas" class="sticky-toc-link">3 Gotchas</a></li>
+        <li><a href="#when-to-use" class="sticky-toc-link">Try It in 2 Minutes</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Try This Repo</strong> &middot; Benchmarked on Apple Silicon by <strong>Diya Bajaj</strong>.</div>
+      <div class="footer-links">
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
+        <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">GitHub Source</a>
+        <a href="https://diyu04.github.io/" target="_blank" rel="noopener">Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.BIOME_CASES = {
+      "1": {
+        rule: "lint/suspicious/noDoubleEquals + style/noVar",
+        dirty: "export function auditBatch( rows: LedgerRow[] , min:number ) {\n  var Flagged = 0\n  for (const row of rows) {\n    if (row.settled == false || row.amountInr < min) {\n      Flagged += 1; continue;\n    }\n  }\n  return Flagged;\n}",
+        fixed: "export function auditBatch(rows: LedgerRow[], min: number) {\n  let Flagged = 0;\n  for (const row of rows) {\n    if (row.settled === false || row.amountInr < min) {\n      Flagged += 1;\n      continue;\n    }\n  }\n  return Flagged;\n}"
+      },
+      "2": {
+        rule: "organizeImports + formatter (single pass)",
+        dirty: "import { z } from 'zod'\nimport type { Context } from 'hono'\nimport { Hono } from 'hono';\n\nexport const app = new Hono( ).get('/health',(c:Context)=>{return c.json({ok:true})})",
+        fixed: "import { type Context, Hono } from \"hono\";\nimport { z } from \"zod\";\n\nexport const app = new Hono().get(\"/health\", (c: Context) => {\n  return c.json({ ok: true });\n});"
+      },
+      "3": {
+        rule: "lint/complexity/useOptionalChain + suspicious/noDebugger",
+        dirty: "export function readPspHandle(tx?: { payer?: { vpa?: string } }) {\n  debugger;\n  if (tx && tx.payer && tx.payer.vpa) {\n    return tx.payer.vpa.toLowerCase();\n  }\n  return 'unknown';\n}",
+        fixed: "export function readPspHandle(tx?: { payer?: { vpa?: string } }) {\n  if (tx?.payer?.vpa) {\n    return tx.payer.vpa.toLowerCase();\n  }\n  return \"unknown\";\n}"
+      }
+    };
+  </script>
+  <script type="module" src="../assets/app.js"></script>
+  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

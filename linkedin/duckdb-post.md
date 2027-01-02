@@ -11,7 +11,7 @@ Two numbers made me double-check my timer:
 - Converting the 60.71 MB CSV to ZSTD Parquet took one SQL line and shrank the file to 6.32 MB (9.6x smaller).
 - Even against an already-loaded warm SQLite table, DuckDB's vectorized columnar scan finished 48.6x faster (and 67.8x faster than pure Python).
 
-One DuckDB 2.0 gotcha I hit while building the generator: `hash()` returns `UBIGINT`, and DuckDB 2.0 enforces stricter implicit casts — so indexing a SQL array like `arr[1 + (hash(i) % 6)]` fails until you cast the index to `BIGINT` (and remember SQL arrays start at 1, not 0!).
+One DuckDB 2.0 gotcha I hit while building the generator: `hash()` returns `UBIGINT`, and DuckDB 2.0 enforces stricter implicit casts: so indexing a SQL array like `arr[1 + (hash(i) % 6)]` fails until you cast the index to `BIGINT` (and remember SQL arrays start at 1, not 0!).
 
 Full 5-minute visual guide with a Row-vs-Columnar diagram, interactive E2E vs Warm benchmark toggle, and reproducible script:
 

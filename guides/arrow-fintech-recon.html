@@ -1,11 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stack Recipe #2: Pydantic v2 + Polars + DuckDB Zero-Copy Recon — Try This Repo</title>
+  <title>Stack Recipe #2: Pydantic v2 + Polars + DuckDB Zero-Copy Recon - Try This Repo</title>
   <meta name="description" content="Multi-repo fintech data engineering recipe: combine Pydantic v2, Polars Lazy DataFrames, and DuckDB 2.0 ASOF JOIN via Zero-Copy Apache Arrow on 100,000 webhooks in 91ms." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Stack Recipe #2: Polars + DuckDB Together via Zero-Copy Apache Arrow" />
+  <meta property="og:description" content="100,000 raw UPI webhooks validated in Rust, z-scored in Polars, and ASOF joined in DuckDB in 91.16ms (6.8x faster than CSV handoff)." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/arrow-fintech-recon.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/arrow-fintech-recon-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stack Recipe #2: Polars + DuckDB Together via Zero-Copy Apache Arrow" />
+  <meta name="twitter:description" content="100,000 raw UPI webhooks validated, z-scored, and ASOF joined in 91.16ms with 0 bytes disk I/O." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/arrow-fintech-recon-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
 <body>
@@ -19,7 +40,7 @@
       </a>
       <div class="nav-actions">
         <a href="../index.html#stack-recipes" class="nav-link hide-mobile">Stack Recipes</a>
-        <a href="./doc-rag-edge-stack.html" class="nav-link">&larr; Prev Recipe: Doc RAG</a>
+        <a href="./doc-rag-edge-stack.html" class="nav-link">&larr; Recipe #1 <span class="hide-mobile">: Doc RAG</span></a>
         <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
       </div>
     </div>
@@ -37,11 +58,16 @@
           Everyone Argues Polars vs DuckDB. What If You Pass the Table With 0 Bytes Copied?
         </h1>
         <p class="opening-hook">
-          Every few months Hacker News debates whether you should standardize on Polars DataFrames or DuckDB SQL. The funniest secret in modern Python data engineering is that you don't have to pick&mdash;they share the exact same RAM buffers via Apache Arrow.
+          Every few months Hacker News debates whether you should standardize on Polars DataFrames or DuckDB SQL. The funniest secret in modern Python data engineering is that you don't have to pick: they share the exact same RAM buffers via Apache Arrow.
         </p>
         <p class="guide-p" style="margin-bottom:0;">
           To prove it, I built a 100,000-event fintech UPI settlement pipeline guarded at the door by Rust-backed <strong>Pydantic v2</strong>, enriched with <strong>Polars</strong> rolling z-scores, and reconciled via <strong>DuckDB 2.0's <code>ASOF JOIN</code></strong> in <strong>91.16 milliseconds total</strong>.
         </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/arrow-fintech-recon-card.png" download="arrow-fintech-recon-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="arrow-fintech-recon" data-bench-kind="recipes">Export Benchmark JSON</button>
+        </div>
       </header>
 
       <!-- 1. WHY CARE IN 15 SECONDS -->
@@ -50,7 +76,7 @@
           <div class="block-kicker" style="color:var(--emerald);">Why Care in 15 Seconds</div>
           <h2 class="guide-h2" style="margin-bottom:0.4rem;">Use each library only for the 10 lines where it shines brightest.</h2>
           <p class="guide-p" style="margin-bottom:0;">
-            Writing per-merchant z-scores in SQL takes clunky nested CTEs. Writing temporal <code>ASOF JOIN</code> fee lookups in DataFrame code feels backwards. Combining them gives you clean code <em>and</em> Rust/C++ speed:
+            Writing per-merchant z-scores in SQL takes clunky nested CTEs. Writing temporal <code>ASOF JOIN</code> fee lookups in DataFrame code feels backwards. Combining them gives you clean code <em>and</em>&nbsp;Rust/C++ speed:
           </p>
           <div class="why-grid">
             <div class="why-point">
@@ -121,7 +147,7 @@
             </g>
 
             <rect x="130" y="182" width="580" height="34" rx="9" fill="var(--svg-node)" stroke="var(--border-strong)"/>
-            <text x="420" y="204" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Shared Apache Arrow Pointers in RAM &mdash; 0 Bytes Disk I/O &middot; 91.16 ms Total</text>
+            <text x="420" y="204" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Shared Apache Arrow Pointers in RAM &middot; 0 Bytes Disk I/O &middot; 91.16 ms Total</text>
           </svg>
         </div>
 
@@ -320,7 +346,8 @@ uv run --project examples/recipes/arrow-fintech-recon examples/recipes/arrow-fin
     <div class="footer-inner">
       <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Stack Recipe #2</div>
       <div class="footer-links">
-        <a href="../index.html">Hub</a>
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
         <a href="./doc-rag-edge-stack.html">Stack Recipe #1</a>
         <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
       </div>
@@ -339,8 +366,8 @@ uv run --project examples/recipes/arrow-fintech-recon examples/recipes/arrow-fin
       "2": {
         title: "Step 2 · Polars v2.2 Lazy Merchant Z-Score Expressions",
         timing: "23.81 ms across 96,666 validated rows (Rust Rayon threads)",
-        before: "shape: (96_666, 5) — Clean Polars DataFrame\n┌──────────────┬───────────────┬───────────┬────────────┬───────────────┐\n│ utr          ┆ merchant_id   ┆ network   ┆ amount_inr ┆ event_epoch_s │\n╞══════════════╪═══════════════╪═══════════╪════════════╪═══════════════╡\n│ UTR000000499 ┆ BLR_ZEPTO_HSR ┆ PhonePe   ┆ 84210.50   ┆ 1761900998    │\n└──────────────┴───────────────┴───────────┴────────────┴───────────────┘",
-        after: "shape: (96_666, 8) — Arrow Memory Buffers in RAM\n{\n  \"utr\": \"UTR000000499\",\n  \"merchant_id\": \"BLR_ZEPTO_HSR\",\n  \"event_ts\": \"2025-10-31T08:56:38Z\",\n  \"merchant_mean_inr\": 1907.24,\n  \"velocity_zscore\": 14.82,\n  \"is_anomaly_spike\": true  // >= 4.5 sigma burst flagged!\n}",
+        before: "shape: (96_666, 5) - Clean Polars DataFrame\n┌──────────────┬───────────────┬───────────┬────────────┬───────────────┐\n│ utr          ┆ merchant_id   ┆ network   ┆ amount_inr ┆ event_epoch_s │\n╞══════════════╪═══════════════╪═══════════╪════════════╪═══════════════╡\n│ UTR000000499 ┆ BLR_ZEPTO_HSR ┆ PhonePe   ┆ 84210.50   ┆ 1761900998    │\n└──────────────┴───────────────┴───────────┴────────────┴───────────────┘",
+        after: "shape: (96_666, 8) - Arrow Memory Buffers in RAM\n{\n  \"utr\": \"UTR000000499\",\n  \"merchant_id\": \"BLR_ZEPTO_HSR\",\n  \"event_ts\": \"2025-10-31T08:56:38Z\",\n  \"merchant_mean_inr\": 1907.24,\n  \"velocity_zscore\": 14.82,\n  \"is_anomaly_spike\": true  // >= 4.5 sigma burst flagged!\n}",
         note: "<strong>Why Polars here?</strong> Chaining window statistics like <code>.mean().over('merchant_id')</code> and z-score anomaly flags is super readable in Polars' lazy expression API."
       },
       "3": {
@@ -378,7 +405,7 @@ uv run --project examples/recipes/arrow-fintech-recon examples/recipes/arrow-fin
       }
     };
   </script>
-  <script src="../assets/app.js"></script>
+  <script type="module" src="../assets/app.js"></script>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

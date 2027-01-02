@@ -1,11 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hono v5 in 5 Minutes (Typed Edge RPC at 374K req/s) — Try This Repo</title>
+  <title>Hono v5 in 5 Minutes (Typed Edge RPC at 374K req/s) - Try This Repo</title>
   <meta name="description" content="Hands-on visual tutorial &amp; benchmark for Hono v5: build an end-to-end TypeScript RPC API with Zod validation in 49 lines, zero codegen, 374,964 req/s." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Hono v5 in 5 Minutes: End-to-End Typed Edge APIs in 49 Lines" />
+  <meta property="og:description" content="Zero codegen TypeScript RPC via hc<AppType>: 374,964 GET req/s and 95,599 Zod-validated POST req/s (9.1us p50)." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/hono.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/hono-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hono v5 in 5 Minutes: End-to-End Typed Edge APIs in 49 Lines" />
+  <meta name="twitter:description" content="Zero codegen TypeScript RPC via hc<AppType>: 374,964 GET req/s and 95,599 Zod-validated POST req/s." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/hono-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
 <body>
@@ -18,7 +39,7 @@
         <span>Try This Repo</span>
       </a>
       <div class="nav-actions">
-        <a href="https://github.com/honojs/hono" target="_blank" rel="noopener" class="nav-link">&#9733; 33.8K on GitHub &nearr;</a>
+        <a href="https://github.com/honojs/hono" target="_blank" rel="noopener" class="nav-link">&#9733; 33.8K <span class="hide-mobile">on GitHub</span> &nearr;</a>
         <a href="./doc-rag-edge-stack.html" class="nav-link hide-mobile">See RAG Edge Recipe &rarr;</a>
         <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
       </div>
@@ -40,8 +61,13 @@
           Every TypeScript backend team hits the same fork in the road: either maintain fragile OpenAPI codegen scripts that drift every Friday, or adopt custom RPC protocols that <code>curl</code>, Python scripts, and partner webhooks can't easily call.
         </p>
         <p class="guide-p" style="margin-bottom:0;">
-          When I tried <code>hono</code> v5.0.7, I realized there's a third option hiding in plain sight. You write normal REST routes using standard Web <code>Request</code> / <code>Response</code> objects&mdash;and TypeScript infers a full autocomplete client (<code>hc&lt;AppType&gt;</code>) with zero build steps.
+          When I tried <code>hono</code> v5.0.7, I realized there's a third option hiding in plain sight. You write normal REST routes using standard Web <code>Request</code> / <code>Response</code> objects, and TypeScript infers a full autocomplete client (<code>hc&lt;AppType&gt;</code>) with zero build steps.
         </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/hono-card.png" download="hono-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="hono" data-bench-kind="repos">Export Benchmark JSON</button>
+        </div>
       </header>
 
       <!-- 1. WHY CARE IN 15 SECONDS -->
@@ -63,7 +89,7 @@
             </div>
             <div class="why-point">
               <strong>Socket-Free Tests</strong>
-              Call <code>app.request('/v1/quote')</code> straight in memory&mdash;no <code>localhost:3000</code> port clashes in CI.
+              Call <code>app.request('/v1/quote')</code> straight in memory, with zero <code>localhost:3000</code> port clashes in CI.
             </div>
           </div>
         </div>
@@ -202,7 +228,7 @@
           <div class="code-bar">
             <div class="code-bar-left">
               <span class="win-dots"><span></span><span></span><span></span></span>
-              <span class="code-filename">verified stdout &mdash; npm run typecheck &amp;&amp; npm run bench</span>
+              <span class="code-filename">verified stdout &middot; npm run typecheck &amp;&amp; npm run bench</span>
             </div>
             <button class="copy-btn" type="button">Copy</button>
           </div>
@@ -295,9 +321,9 @@ npm install &amp;&amp; npm run typecheck &amp;&amp; npm run bench</code></pre>
           <span class="pager-kicker">&larr; Previous Guide</span>
           <span class="pager-title">DuckDB 2.0: 10M UPI Rows in 35.7ms</span>
         </a>
-        <a href="./doc-rag-edge-stack.html" class="pager-link" style="text-align:right;">
-          <span class="pager-kicker">Next: Stack Recipe #1 &rarr;</span>
-          <span class="pager-title">MarkItDown + DuckDB + Hono RAG API</span>
+        <a href="./uv.html" class="pager-link" style="text-align:right;">
+          <span class="pager-kicker">Next Guide &rarr;</span>
+          <span class="pager-title">Astral uv: 29.8x Faster Python Envs</span>
         </a>
       </nav>
     </article>
@@ -319,7 +345,8 @@ npm install &amp;&amp; npm run typecheck &amp;&amp; npm run bench</code></pre>
     <div class="footer-inner">
       <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Verified on Hono v5.0.7</div>
       <div class="footer-links">
-        <a href="../index.html">Hub</a>
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
         <a href="./doc-rag-edge-stack.html">MarkItDown + DuckDB + Hono Recipe</a>
         <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
       </div>
@@ -330,12 +357,12 @@ npm install &amp;&amp; npm run typecheck &amp;&amp; npm run bench</code></pre>
     window.HONO_CH_NOTES = {
       "1": "<strong>Step 1 &middot; Runtime + Compile-Time Contract:</strong> <code>QuoteSchema</code> rejects negative or >950K token counts with HTTP 400 at runtime <em>and</em> generates the TypeScript input interface.",
       "2": "<strong>Step 2 &middot; Chained Route Handler:</strong> Chaining <code>.post(...)</code> directly onto <code>new Hono()</code> lets <code>c.req.valid('json')</code> infer exact field types while recording the JSON return shape.",
-      "3": "<strong>Step 3 &middot; Zero-Codegen Type Export:</strong> One line (<code>export type AppType = typeof app</code>) exports your entire API contract—no OpenAPI YAML or watcher scripts.",
+      "3": "<strong>Step 3 &middot; Zero-Codegen Type Export:</strong> One line (<code>export type AppType = typeof app</code>) exports your entire API contract with zero OpenAPI YAML or watcher scripts.",
       "4": "<strong>Step 4 &middot; Socket-Free Typed Client:</strong> Passing <code>{ fetch: app.request }</code> lets Vitest or benchmarks call typed routes in ~9 microseconds with zero open TCP ports!",
       "all": "<strong>Full Picture:</strong> 15 lines of TypeScript give you Zod input validation, typed REST handlers, and end-to-end client autocomplete."
     };
   </script>
-  <script src="../assets/app.js"></script>
+  <script type="module" src="../assets/app.js"></script>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

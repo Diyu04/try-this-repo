@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Try This Repo by Diya Bajaj</title>
+    <link>https://diyu04.github.io/try-this-repo/</link>
+    <description>Hands-on, locally benchmarked 5-minute visual developer guides, live browser playgrounds, and multi-repo stack recipes by Diya Bajaj.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 01 Jan 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://diyu04.github.io/try-this-repo/feed.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>Astral uv in 5 Minutes: Clean 16-Wheel Python Sandboxes in 128.9ms &amp; PEP 723 Scripts</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/uv.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/uv.html</guid>
+      <pubDate>Thu, 01 Jan 2026 12:00:00 GMT</pubDate>
+      <category>Python &amp; DX</category>
+      <description>Local Apple Silicon benchmark comparing python -m venv + pip (3,838.8ms) against Astral uv v0.11.11 (128.9ms, 29.8x faster) via APFS zero-copy hardlinks, plus PEP 723 single-file scripts.</description>
+    </item>
+
+    <item>
+      <title>Biome in 5 Minutes: Replace ESLint + Prettier 10.6x Faster on TypeScript</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/biome.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/biome.html</guid>
+      <pubDate>Thu, 01 Jan 2026 11:30:00 GMT</pubDate>
+      <category>Edge &amp; Typed Web</category>
+      <description>Across 120 TypeScript files (18,930 LOC), Prettier v3.10 + ESLint v9.39 took 1,347.7ms across two JS AST passes. Biome v1.9.4 formatted, sorted imports, and caught 60 lint bugs in 127.6ms.</description>
+    </item>
+
+    <item>
+      <title>Stack Recipe #1: Zero-Cloud Document Search &amp; RAG API in 200ms Cold Start</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/doc-rag-edge-stack.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/doc-rag-edge-stack.html</guid>
+      <pubDate>Wed, 31 Dec 2025 18:00:00 GMT</pubDate>
+      <category>Multi-Repo Stack Recipe</category>
+      <description>Wire Microsoft MarkItDown, DuckDB 2.0 Okapi BM25 FTS, and Hono v5 + Zod together: shrink 133.9 KB of Office/HTML docs to a 4.1 KB ZSTD Parquet index and serve 67,859 searches/sec. Includes a live BM25 playground.</description>
+    </item>
+
+    <item>
+      <title>Stack Recipe #2: Polars + DuckDB Together via Zero-Copy Apache Arrow</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/arrow-fintech-recon.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/arrow-fintech-recon.html</guid>
+      <pubDate>Wed, 31 Dec 2025 17:00:00 GMT</pubDate>
+      <category>Multi-Repo Stack Recipe</category>
+      <description>Process 100,000 raw UPI webhooks end-to-end in 91.16ms: Pydantic v2 Rust boundary validation (1.70M ev/sec), Polars lazy rolling z-scores, and DuckDB 2.0 zero-copy Arrow ASOF JOIN (6.8x faster than CSV handoff).</description>
+    </item>
+
+    <item>
+      <title>DuckDB 2.0 in 5 Minutes: Query 1,000,000 Indian UPI Rows in 8.6ms</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/duckdb.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/duckdb.html</guid>
+      <pubDate>Wed, 31 Dec 2025 16:00:00 GMT</pubDate>
+      <category>Fast Data &amp; SQL</category>
+      <description>Racing pure Python, SQLite3, and DuckDB 2.0 across 100K, 1M, and 10M Indian UPI transactions (8.6ms on 1M rows, 35.7ms on 10M rows), complete with a live in-browser UPI SQL studio.</description>
+    </item>
+
+    <item>
+      <title>Microsoft MarkItDown in 5 Minutes: Cut 97.4% of Office &amp; HTML Bloat</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/markitdown.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/markitdown.html</guid>
+      <pubDate>Wed, 31 Dec 2025 15:00:00 GMT</pubDate>
+      <category>AI &amp; Document Prep</category>
+      <description>Convert messy .xlsx, .docx, .pptx, and bloated HTML GST invoices into clean heading-structured Markdown offline in 124.07ms while keeping tables and speaker notes intact.</description>
+    </item>
+
+    <item>
+      <title>Hono v5 in 5 Minutes: End-to-End Typed Edge APIs in 49 Lines (374K req/s)</title>
+      <link>https://diyu04.github.io/try-this-repo/guides/hono.html</link>
+      <guid isPermaLink="true">https://diyu04.github.io/try-this-repo/guides/hono.html</guid>
+      <pubDate>Wed, 31 Dec 2025 14:00:00 GMT</pubDate>
+      <category>Edge &amp; Typed Web</category>
+      <description>Build Web Standard REST routes with Zod validation and zero-codegen TypeScript RPC client inference via hc&lt;AppType&gt; at 374,964 GET req/s and 95,599 POST req/s.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31",
-  "combined_github_stars": 355750,
-  "unique_repos_count": 5,
+  "generated_at": "2026-01-01",
+  "combined_github_stars": 476591,
+  "unique_repos_count": 7,
   "repos": {
     "markitdown": {
       "stars": 205744,
@@ -38,7 +38,7 @@
           "est_llm_tokens": 200,
           "size_reduction_pct": 97.8,
           "latency_ms": 103.59,
-          "markdown_preview": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
+          "markdown_preview": "# KaveriCloud AI - Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
         },
         {
           "file": "board_review_deck.pptx",
@@ -48,7 +48,7 @@
           "est_llm_tokens": 151,
           "size_reduction_pct": 98.2,
           "latency_ms": 6.8,
-          "markdown_preview": "<!-- Slide number: 1 -->\n# KaveriCloud AI \u2014 Q3 Engineering Review\nBengaluru Core Platform Team \u00b7 October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated \u2014 Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
+          "markdown_preview": "<!-- Slide number: 1 -->\n# KaveriCloud AI - Q3 Engineering Review\nBengaluru Core Platform Team \u00b7 October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated - Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
         },
         {
           "file": "razorpay_gst_invoice.html",
@@ -58,7 +58,7 @@
           "est_llm_tokens": 133,
           "size_reduction_pct": 97.2,
           "latency_ms": 2.81,
-          "markdown_preview": "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard \u2014 ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
+          "markdown_preview": "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) \u00b7 **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard - ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
         }
       ]
     },
@@ -188,6 +188,75 @@
           ]
         }
       }
+    },
+    "uv": {
+      "stars": 94189,
+      "kind": "single",
+      "category": "python-dx",
+      "tool": "astral-sh/uv",
+      "version": "0.11.11",
+      "python": "3.13.7",
+      "machine": "Darwin arm64",
+      "runs": 3,
+      "packages_requested": [
+        "pydantic==2.11.3",
+        "httpx==0.28.1",
+        "rich==14.0.0",
+        "click==8.1.8"
+      ],
+      "resolved_wheel_count": 16,
+      "benchmarks_ms": {
+        "python_m_venv_ms": 1325.41,
+        "uv_venv_ms": 37.71,
+        "pip_warm_install_ms": 2513.34,
+        "uv_warm_install_ms": 91.21,
+        "stdlib_venv_plus_pip_e2e_ms": 3838.75,
+        "uv_venv_plus_install_e2e_ms": 128.92,
+        "uv_run_pep723_warm_ms": 97.39
+      },
+      "speedups": {
+        "venv_creation_x": 35.1,
+        "warm_install_x": 27.6,
+        "end_to_end_env_ready_x": 29.8
+      },
+      "verified_pep723_stdout": {
+        "ok": true,
+        "valid": 2,
+        "rejected": 1,
+        "settled_inr": 2100.5
+      }
+    },
+    "biome": {
+      "stars": 26652,
+      "kind": "single",
+      "category": "edge-web",
+      "tool": "biomejs/biome",
+      "version": "1.9.4",
+      "compared_against": {
+        "eslint": "9.39.5",
+        "prettier": "3.10.3"
+      },
+      "node": "v26.15.0",
+      "machine": "darwin arm64",
+      "workload": {
+        "typescript_files": 120,
+        "total_lines_of_code": 18930,
+        "total_source_kb": 517,
+        "dirty_files_with_bugs": 30,
+        "lint_errors_caught": 60
+      },
+      "benchmarks_ms": {
+        "prettier_check_ms": 552.99,
+        "eslint_v9_lint_ms": 794.74,
+        "prettier_plus_eslint_ci_ms": 1347.73,
+        "biome_format_only_ms": 120.2,
+        "biome_check_format_plus_lint_ms": 127.57
+      },
+      "speedups": {
+        "biome_check_vs_prettier_eslint_x": 10.6,
+        "biome_format_vs_prettier_x": 4.6,
+        "biome_check_vs_eslint_alone_x": 6.2
+      }
     }
   },
   "recipes": {
@@ -255,10 +324,10 @@
             "chunk_id": "vendor_sla_contract::s1",
             "source_file": "vendor_sla_contract.docx",
             "doc_format": "DOCX",
-            "section_title": "KaveriCloud AI \u2014 Master Enterprise SLA (FY26)",
+            "section_title": "KaveriCloud AI - Master Enterprise SLA (FY26)",
             "est_tokens": 50,
             "bm25_score": 0.78,
-            "snippet": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers."
+            "snippet": "# KaveriCloud AI - Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers."
           }
         ],
         "IGST 18% invoice payable NEFT": [
@@ -332,10 +401,10 @@
             "chunkId": "vendor_sla_contract::s1",
             "sourceFile": "vendor_sla_contract.docx",
             "format": "DOCX",
-            "section": "KaveriCloud AI \u2014 Master Enterprise SLA (FY26)",
+            "section": "KaveriCloud AI - Master Enterprise SLA (FY26)",
             "bm25Score": 1.887,
             "tokens": 50,
-            "excerpt": "# KaveriCloud AI \u2014 Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated "
+            "excerpt": "# KaveriCloud AI - Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated "
           }
         ]
       }

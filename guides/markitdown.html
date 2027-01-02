@@ -1,11 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Microsoft MarkItDown in 5 Minutes — Try This Repo by Diya Bajaj</title>
+  <title>Microsoft MarkItDown in 5 Minutes - Try This Repo by Diya Bajaj</title>
   <meta name="description" content="Hands-on visual guide &amp; real benchmark for microsoft/markitdown: convert messy XLSX, DOCX, PPTX, and bloated HTML into clean LLM-ready Markdown in 4 lines of Python." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Microsoft MarkItDown in 5 Minutes: Cut 97.4% of Office &amp; HTML Bloat" />
+  <meta property="og:description" content="Convert messy .xlsx, .docx, .pptx, and bloated HTML invoices into clean LLM Markdown in 124ms offline." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/markitdown.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/markitdown-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Microsoft MarkItDown in 5 Minutes: Cut 97.4% of Office &amp; HTML Bloat" />
+  <meta name="twitter:description" content="96,440 B raw Office/HTML down to 2,471 B clean Markdown in 124.07ms while keeping tables and speaker notes intact." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/markitdown-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
 <body>
@@ -18,7 +39,7 @@
         <span>Try This Repo</span>
       </a>
       <div class="nav-actions">
-        <a href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener" class="nav-link">&#9733; 205.7K on GitHub &nearr;</a>
+        <a href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener" class="nav-link">&#9733; 205.7K <span class="hide-mobile">on GitHub</span> &nearr;</a>
         <a href="./doc-rag-edge-stack.html" class="nav-link hide-mobile">See Multi-Repo Recipe &rarr;</a>
         <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
       </div>
@@ -37,11 +58,16 @@
           97% of Your Invoice RAG Tokens Are Just CSS Border Rules
         </h1>
         <p class="opening-hook">
-          Last week I fed a 19 KB HTML GST invoice into a tokenizer before chunking it. Out of 4,830 tokens, 4,697 were legacy ERP style classes and tracking divs&mdash;the actual tax table was 133 tokens.
+          Last week I fed a 19 KB HTML GST invoice into a tokenizer before chunking it. Out of 4,830 tokens, 4,697 were legacy ERP style classes and tracking divs; the actual tax table was 133 tokens.
         </p>
         <p class="guide-p" style="margin-bottom:0;">
           And HTML is the easy case. The moment a user uploads a two-tab <code>.xlsx</code> budget, a 37 KB <code>.docx</code> vendor SLA, or a <code>.pptx</code> board deck, naive text extractors slice pipe tables in half and throw away presenter notes. I spun up an isolated Python 3.12 sandbox to test how Microsoft's 205K-star <code>markitdown</code> handles all four formats locally.
         </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/markitdown-card.png" download="markitdown-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="markitdown" data-bench-kind="repos">Export Benchmark JSON</button>
+        </div>
       </header>
 
       <!-- 1. WHY CARE IN 15 SECONDS -->
@@ -214,7 +240,7 @@ md = <span class="tok-fn">MarkItDown</span>(enable_plugins=<span class="tok-kw">
           <div class="code-bar">
             <div class="code-bar-left">
               <span class="win-dots"><span></span><span></span><span></span></span>
-              <span class="code-filename">verified terminal output &mdash; Apple Silicon M-series</span>
+              <span class="code-filename">verified terminal output &middot; Apple Silicon M-series</span>
             </div>
             <button class="copy-btn" type="button">Copy</button>
           </div>
@@ -310,7 +336,7 @@ uv run --project examples/markitdown examples/markitdown/run_demo.py</code></pre
       <nav class="guide-pager" aria-label="Pagination">
         <a href="../index.html" class="pager-link">
           <span class="pager-kicker">&larr; Back to Hub</span>
-          <span class="pager-title">All 5 Guides &amp; Stack Recipes</span>
+          <span class="pager-title">All 7 Guides &amp; Stack Recipes</span>
         </a>
         <a href="./duckdb.html" class="pager-link" style="text-align:right;">
           <span class="pager-kicker">Next Guide &rarr;</span>
@@ -336,7 +362,8 @@ uv run --project examples/markitdown examples/markitdown/run_demo.py</code></pre
     <div class="footer-inner">
       <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Verified on MarkItDown v0.1.10</div>
       <div class="footer-links">
-        <a href="../index.html">Hub</a>
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
         <a href="./doc-rag-edge-stack.html">MarkItDown + DuckDB + Hono Recipe</a>
         <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
       </div>
@@ -353,7 +380,7 @@ uv run --project examples/markitdown examples/markitdown/run_demo.py</code></pre
         ms: "2.81",
         savedPct: "97.2",
         rawSnippet: "<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    .legacy-erp-cell-0 { padding: 4px 8px; font-family: Arial... }\n    /* ... 159 more legacy ERP CSS rules (17.8 KB of style noise!) ... */\n  </style>\n  <script>window.__ERP_TRACKER__ = { session: \"99812a\", pixel: true };<\/script>\n</head>\n<body class=\"erp-wrapper\">\n  <div class=\"outer-shell\" data-tracking-id=\"gst-inv-842\">\n    <div class=\"banner-noise\" style=\"display:none\">Print view optimized for IE11</div>\n    <h1>Tax Invoice #INV-BLR-2026-0842</h1>\n    <table><thead><tr><th>Line Item</th><th>SAC Code</th>...",
-        markdown: "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) · **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard — ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
+        markdown: "Print view optimized for IE11\n\n# Tax Invoice #INV-BLR-2026-0842\n\n**Supplier:** KaveriCloud Labs Pvt Ltd (HSR Layout Sector 2, Bengaluru 560102) · **GSTIN:** 29AABCK4829L1Z5\n\n| Line Item | SAC Code | Qty | Unit Price (INR) | IGST (18%) | Total (INR) |\n| --- | --- | --- | --- | --- | --- |\n| Enterprise RAG Indexing Node (Annual) | 998315 | 2 | 2,40,000 | 86,400 | 5,66,400 |\n| Dedicated Vector Shard - ap-south-1 | 998315 | 1 | 1,50,000 | 27,000 | 1,77,000 |\n\n**Grand Total Payable:** INR 7,43,400 (Due within Net-15 via NEFT/RTGS)."
       },
       xlsx: {
         rawLabel: "q3_saas_metrics.xlsx (5,742 B OOXML · ~1,435 raw XML tokens)",
@@ -373,7 +400,7 @@ uv run --project examples/markitdown examples/markitdown/run_demo.py</code></pre
         ms: "6.80",
         savedPct: "98.2",
         rawSnippet: "[Binary PresentationML Archive: board_review_deck.pptx]\n├── ppt/slides/slide1.xml (<p:sp><p:txBody>...)\n├── ppt/slides/slide2.xml (<a:t>Ingestion Pipeline Bottlenecks Solved</a:t>)\n├── ppt/notesSlides/notesSlide2.xml (hidden presenter notes!)\n└── ppt/theme/theme1.xml (28 KB of font/color XML definitions)",
-        markdown: "<!-- Slide number: 1 -->\n# KaveriCloud AI — Q3 Engineering Review\nBengaluru Core Platform Team · October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated — Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
+        markdown: "<!-- Slide number: 1 -->\n# KaveriCloud AI - Q3 Engineering Review\nBengaluru Core Platform Team · October 2026\n\n<!-- Slide number: 2 -->\n# Ingestion Pipeline Bottlenecks Solved\nReplaced brittle PDF/Office regex parsers with unified Markdown pre-processing\nContext window token waste dropped by 71% across HTML & Office uploads\nChunk boundary table splits eliminated: Markdown tables stay atomic\nZero GPU OCR needed for native digital DOCX, XLSX, and PPTX files\n\n### Notes:\nCTO Note: Highlight how keeping Excel headers attached as Markdown tables boosted financial Q&A retrieval accuracy from 64% to 91%."
       },
       docx: {
         rawLabel: "vendor_sla_contract.docx (37,265 B XML · ~9,315 raw XML tokens)",
@@ -383,11 +410,11 @@ uv run --project examples/markitdown examples/markitdown/run_demo.py</code></pre
         ms: "103.59",
         savedPct: "97.8",
         rawSnippet: "[Binary WordprocessingML Archive: vendor_sla_contract.docx]\n├── word/document.xml (<w:pStyle w:val=\"Heading1\"/> ... <w:tbl>...)\n├── word/styles.xml (31 KB default style definitions)\n└── word/numbering.xml (bullet list abstractNum definitions)",
-        markdown: "# KaveriCloud AI — Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
+        markdown: "# KaveriCloud AI - Master Enterprise SLA (FY26)\n\nThis Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai) for regulated fintech customers.\n\n## 1. Availability & Latency Tiers\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Service Tier | Monthly Uptime | P95 Query Latency | Penalty Credit |\n| Mission Critical | 99.95% | <= 220 ms | 25% monthly fee |\n| Standard Prod | 99.90% | <= 450 ms | 10% monthly fee |\n| Batch Ingestion | 99.50% | <= 4.0 sec | 5% monthly fee |\n\n## 2. Security & DPDP Act 2023 Guardrails\n\n* Zero customer prompts or embeddings are retained for foundation model training.\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing.\n* Audit logs stream to customer-owned S3 buckets within 60 seconds."
       }
     };
   </script>
-  <script src="../assets/app.js"></script>
+  <script type="module" src="../assets/app.js"></script>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

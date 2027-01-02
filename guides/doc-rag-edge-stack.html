@@ -1,11 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stack Recipe #1: MarkItDown + DuckDB BM25 + Hono RAG API — Try This Repo</title>
+  <title>Stack Recipe #1: MarkItDown + DuckDB BM25 + Hono RAG API - Try This Repo</title>
   <meta name="description" content="Multi-repo tutorial combining Microsoft MarkItDown, DuckDB 2.0 FTS (Okapi BM25), and Hono v5 + Zod to build a zero-cloud enterprise document RAG search API in 200ms." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Stack Recipe #1: Zero-Cloud Document Search &amp; RAG API in 200ms Cold" />
+  <meta property="og:description" content="MarkItDown + DuckDB 2.0 Okapi BM25 + Hono v5: 133.9 KB Office docs to 4.1 KB Parquet (-96.9%) serving 67,859 searches/sec." />
+  <meta property="og:url" content="https://diyu04.github.io/try-this-repo/guides/doc-rag-edge-stack.html" />
+  <meta property="og:image" content="https://diyu04.github.io/try-this-repo/linkedin/doc-rag-edge-stack-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stack Recipe #1: Zero-Cloud Document Search &amp; RAG API in 200ms" />
+  <meta name="twitter:description" content="MarkItDown + DuckDB 2.0 Okapi BM25 + Hono v5 with a live in-browser BM25 citation playground." />
+  <meta name="twitter:image" content="https://diyu04.github.io/try-this-repo/linkedin/doc-rag-edge-stack-card.png" />
+  <link rel="alternate" type="application/rss+xml" title="Try This Repo RSS Feed" href="../feed.xml" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ttr-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/styles.css" />
 </head>
 <body>
@@ -19,7 +40,7 @@
       </a>
       <div class="nav-actions">
         <a href="../index.html#stack-recipes" class="nav-link hide-mobile">Stack Recipes</a>
-        <a href="./arrow-fintech-recon.html" class="nav-link">Next Recipe: Polars + DuckDB &rarr;</a>
+        <a href="./arrow-fintech-recon.html" class="nav-link">Recipe #2 <span class="hide-mobile">: Polars + DuckDB</span> &rarr;</a>
         <button id="theme-toggle" class="theme-btn" type="button">&#127769; Dark</button>
       </div>
     </div>
@@ -42,6 +63,11 @@
         <p class="guide-p" style="margin-bottom:0;">
           Before standing up Pinecone, Redis, and three microservices, I wired <strong>MarkItDown</strong>, <strong>DuckDB 2.0's built-in BM25 index</strong>, and <strong>Hono v5</strong> together locally. Going cold from six raw Office/HTML files on disk to a ranked, token-budgeted JSON citation took <strong>200.76 milliseconds</strong>.
         </p>
+        <div class="guide-actions">
+          <button class="action-btn" type="button" data-copy-permalink>Copy Link</button>
+          <a class="action-btn" href="../linkedin/doc-rag-edge-stack-card.png" download="doc-rag-edge-stack-card.png">Download 1200x675 Card (PNG)</a>
+          <button class="action-btn" type="button" data-export-bench="doc-rag-edge-stack" data-bench-kind="recipes">Export Benchmark JSON</button>
+        </div>
       </header>
 
       <!-- 1. WHY CARE IN 15 SECONDS -->
@@ -50,7 +76,7 @@
           <div class="block-kicker">Why Care in 15 Seconds</div>
           <h2 class="guide-h2" style="margin-bottom:0.4rem;">Three single-binary tools replace an entire cloud RAG stack for internal docs.</h2>
           <p class="guide-p" style="margin-bottom:0;">
-            Each library handles one sharp job and hands clean data to the next&mdash;zero external daemons, zero OpenAI embedding bills:
+            Each library handles one sharp job and hands clean data to the next, with zero external daemons and zero OpenAI embedding bills:
           </p>
           <div class="why-grid">
             <div class="why-point">
@@ -69,20 +95,37 @@
         </div>
       </section>
 
-      <!-- 2. INTERACTIVE QUERY -> TOKEN SAVINGS & BM25 SIMULATOR -->
+      <!-- 2. LIVE OKAPI BM25 + TOKEN-BUDGET SEARCH STUDIO -->
       <section id="live-explorer" class="guide-block">
-        <div class="block-kicker">Interactive Citation Simulator</div>
-        <h2 class="guide-h2">Click a Query &amp; Drag the LLM Token Budget</h2>
+        <div class="block-kicker">Live Okapi BM25 Search Engine</div>
+        <h2 class="guide-h2">Search All 16 Real Markdown Chunks &amp; Tune the Token Budget</h2>
         <p class="guide-p">
-          Click any of the four real queries from my benchmark run below, then slide <strong>Max Context Budget</strong> down to <code>100 tokens</code> to watch Hono drop lower-ranked chunks before overflowing your prompt window:
+          Type <strong>any custom search query</strong> below (try <code>Mumbai H100</code>, <code>SAC 998315 NEFT</code>, <code>HMAC-SHA256</code>, or <code>Redis p99</code>), filter by source format, and drag <strong>Max Context Budget</strong> down to <code>100 tokens</code> to watch Hono drop lower-ranked chunks before overflowing your prompt window:
         </p>
 
         <div id="rag-recipe-explorer" class="playground-card">
+          <div class="bm25-search-row">
+            <input
+              id="bm25-live-input"
+              class="bm25-query-input"
+              type="search"
+              placeholder="Search 16 chunks (e.g. Mumbai H100, SAC 998315, PII Aadhaar)..."
+              aria-label="Live Okapi BM25 search query"
+            />
+            <select id="bm25-fmt-select" class="sim-select" style="width:auto; min-width:135px;" aria-label="Filter by document format">
+              <option value="ALL">All Formats (16)</option>
+              <option value="XLSX">.XLSX Only</option>
+              <option value="DOCX">.DOCX Only</option>
+              <option value="PPTX">.PPTX Only</option>
+              <option value="HTML">.HTML Only</option>
+            </select>
+          </div>
+
           <div class="tab-strip">
-            <button class="tab-btn active" data-rag-q="DPDP Act PII tokenization vector indexing" type="button">Query 1: DPDP Act PII</button>
-            <button class="tab-btn" data-rag-q="H100 Spot Mumbai GPU spend" type="button">Query 2: H100 GPU Spend</button>
-            <button class="tab-btn" data-rag-q="IGST 18% invoice payable NEFT" type="button">Query 3: IGST 18% Invoice</button>
-            <button class="tab-btn" data-rag-q="Hono edge gateway Zod payload Redis" type="button">Query 4:SEV-2 Redis &amp; Zod</button>
+            <button class="tab-btn active" data-rag-q="DPDP Act PII tokenization vector indexing" type="button">Preset 1: DPDP Act PII</button>
+            <button class="tab-btn" data-rag-q="H100 Spot Mumbai GPU spend" type="button">Preset 2: H100 GPU Spend</button>
+            <button class="tab-btn" data-rag-q="IGST 18% invoice payable NEFT" type="button">Preset 3: IGST 18% Invoice</button>
+            <button class="tab-btn" data-rag-q="Hono edge gateway Zod payload Redis" type="button">Preset 4: SEV-2 Redis &amp; Zod</button>
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
@@ -92,19 +135,21 @@
             <input id="rag-budget-slider" type="range" min="60" max="350" step="10" value="250" style="flex:1; min-width:180px; accent-color:var(--brand);" />
           </div>
 
-          <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.95rem;">
+          <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.85rem;">
             <div id="rag-savings-text" style="font-size:0.82rem; color:var(--ink-secondary); margin-bottom:0.4rem;"></div>
             <div class="mini-bar-track">
               <div id="rag-savings-fill" class="mini-bar-fill" style="width:52%; background:var(--emerald);"></div>
             </div>
           </div>
 
+          <div id="bm25-hits-list" class="bm25-hits-list"></div>
+
           <div class="diff-pane">
             <div class="diff-pane-head">
-              <span>POST /v1/search &rarr; Verified Citation Payload</span>
+              <span>POST /v1/search &rarr; Live Citation Payload</span>
               <span id="rag-packed-meta" style="color:#34D399;">Packed</span>
             </div>
-            <pre id="rag-packed-output" class="diff-pane-body" style="max-height:290px;"></pre>
+            <pre id="rag-packed-output" class="diff-pane-body" style="max-height:260px;"></pre>
           </div>
         </div>
 
@@ -229,7 +274,7 @@ hits = con.<span class="tok-fn">execute</span>(<span class="tok-str">"""
         <div class="editorial-callout gotcha">
           <div class="callout-label">&#129700; Gotcha That Bit Me in DuckDB 2.0 <code>fts</code></div>
           <p>
-            My first SQL query wrote <code>SELECT match_bm25(...) AS bm25_score FROM doc_chunks WHERE bm25_score IS NOT NULL</code>&mdash;and DuckDB 2.0 threw <code>Binder Error: Alias "bm25_score" referenced - but the expression has side effects</code>! Computing <code>bm25_score</code> inside a <code>WITH scored AS (...)</code> CTE first fixed it cleanly.
+            My first SQL query wrote <code>SELECT match_bm25(...) AS bm25_score FROM doc_chunks WHERE bm25_score IS NOT NULL</code>, and DuckDB 2.0 threw <code>Binder Error: Alias "bm25_score" referenced - but the expression has side effects</code>! Computing <code>bm25_score</code> inside a <code>WITH scored AS (...)</code> CTE first fixed it cleanly.
           </p>
         </div>
 
@@ -297,9 +342,9 @@ uv run ingest_and_index.py &amp;&amp; npm install &amp;&amp; npm run bench</code
       </section>
 
       <nav class="guide-pager" aria-label="Pagination">
-        <a href="./hono.html" class="pager-link">
+        <a href="./biome.html" class="pager-link">
           <span class="pager-kicker">&larr; Previous Guide</span>
-          <span class="pager-title">Hono v5: Typed Edge RPC in 49 Lines</span>
+          <span class="pager-title">Biome: Lint + Format TS 10.6x Faster</span>
         </a>
         <a href="./arrow-fintech-recon.html" class="pager-link" style="text-align:right;">
           <span class="pager-kicker">Next: Stack Recipe #2 &rarr;</span>
@@ -312,7 +357,7 @@ uv run ingest_and_index.py &amp;&amp; npm install &amp;&amp; npm run bench</code
       <div class="sticky-toc-title">On This Page</div>
       <ul class="sticky-toc-list">
         <li><a href="#why-care" class="sticky-toc-link active">Why Care in 15s</a></li>
-        <li><a href="#live-explorer" class="sticky-toc-link">Citation Simulator</a></li>
+        <li><a href="#live-explorer" class="sticky-toc-link">Live BM25 Search</a></li>
         <li><a href="#pipeline-svg" class="sticky-toc-link">3-Stage Pipeline SVG</a></li>
         <li><a href="#code-walkthrough" class="sticky-toc-link">Python &rarr; TS Handoff</a></li>
         <li><a href="#gotchas" class="sticky-toc-link">3 Cross-Tool Gotchas</a></li>
@@ -325,89 +370,15 @@ uv run ingest_and_index.py &amp;&amp; npm install &amp;&amp; npm run bench</code
     <div class="footer-inner">
       <div><strong>Try This Repo</strong> by Diya Bajaj &middot; Stack Recipe #1</div>
       <div class="footer-links">
-        <a href="../index.html">Hub</a>
+        <a href="../index.html">All 7 Guides</a>
+        <a href="../feed.xml">RSS Feed</a>
         <a href="./arrow-fintech-recon.html">Stack Recipe #2</a>
         <a href="https://github.com/Diyu04/try-this-repo" target="_blank" rel="noopener">Source Code</a>
       </div>
     </div>
   </footer>
 
-  <script>
-    window.RAG_RECIPE_QUERIES = {
-      "DPDP Act PII tokenization vector indexing": [
-        {
-          chunk_id: "vendor_sla_contract::s3",
-          source_file: "vendor_sla_contract.docx",
-          doc_format: "DOCX",
-          section_title: "2. Security & DPDP Act 2023 Guardrails",
-          est_tokens: 69,
-          bm25_score: 5.435,
-          snippet: "## 2. Security & DPDP Act 2023 Guardrails\n* Zero customer prompts or embeddings are retained...\n* All PII fields (PAN, Aadhaar, VPA handles) are tokenized prior to vector indexing."
-        },
-        {
-          chunk_id: "razorpay_gst_invoice::s1",
-          source_file: "razorpay_gst_invoice.html",
-          doc_format: "HTML",
-          section_title: "Tax Invoice #INV-BLR-2026-0842",
-          est_tokens: 125,
-          bm25_score: 0.997,
-          snippet: "# Tax Invoice #INV-BLR-2026-0842\nEnterprise RAG Indexing Node (Annual) | Dedicated Vector Shard — ap-south-1"
-        }
-      ],
-      "H100 Spot Mumbai GPU spend": [
-        {
-          chunk_id: "q3_saas_metrics::s2",
-          source_file: "q3_saas_metrics.xlsx",
-          doc_format: "XLSX",
-          section_title: "GPU_Infra_Spend",
-          est_tokens: 65,
-          bm25_score: 4.691,
-          snippet: "## GPU_Infra_Spend\n| ap-south-1 (Mumbai) | 8x H100 Spot | 720 hrs | INR 14,85,000 | 86.4% |"
-        },
-        {
-          chunk_id: "vendor_sla_contract::s1",
-          source_file: "vendor_sla_contract.docx",
-          doc_format: "DOCX",
-          section_title: "KaveriCloud AI — Master Enterprise SLA (FY26)",
-          est_tokens: 50,
-          bm25_score: 0.78,
-          snippet: "This Service Level Agreement governs production RAG indexing and inference workloads deployed in ap-south-1 (Mumbai)..."
-        }
-      ],
-      "IGST 18% invoice payable NEFT": [
-        {
-          chunk_id: "razorpay_gst_invoice::s1",
-          source_file: "razorpay_gst_invoice.html",
-          doc_format: "HTML",
-          section_title: "Tax Invoice #INV-BLR-2026-0842",
-          est_tokens: 125,
-          bm25_score: 3.09,
-          snippet: "| Enterprise RAG Indexing Node | SAC 998315 | IGST 86,400 | Total 5,66,400 |\nGrand Total Payable: INR 7,43,400 (Net-15 via NEFT/RTGS)."
-        }
-      ],
-      "Hono edge gateway Zod payload Redis": [
-        {
-          chunk_id: "redis_failover_postmortem::s3",
-          source_file: "redis_failover_postmortem.html",
-          doc_format: "HTML",
-          section_title: "Action Items",
-          est_tokens: 35,
-          bm25_score: 6.137,
-          snippet: "## Action Items\n* Enforce Zod payload caps (max 256 KB) at the Hono edge gateway.\n* Keep Redis maxclients alert threshold at 70% capacity."
-        },
-        {
-          chunk_id: "edge_gateway_quota_policy::s1",
-          source_file: "edge_gateway_quota_policy.docx",
-          doc_format: "DOCX",
-          section_title: "Edge Gateway Rate-Limit & Token Quota Policy",
-          est_tokens: 36,
-          bm25_score: 3.172,
-          snippet: "# Edge Gateway Rate-Limit & Token Quota Policy\nAll external RAG API tenants authenticate via HMAC-SHA256 bearer keys at the Hono edge worker."
-        }
-      ]
-    };
-  </script>
-  <script src="../assets/app.js"></script>
+  <script type="module" src="../assets/app.js"></script>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e5a9ba1da314895b0d8b322be661e80"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

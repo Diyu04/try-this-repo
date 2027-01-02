@@ -1,8 +1,7 @@
 /**
- * Render all 5 shareable 1200x675 LinkedIn visual summary cards via Playwright Chromium.
- * Every number matches verified local runs in data/benchmarks.json.
+ * Render all 7 shareable 1200x675 LinkedIn visual summary cards + Hub OpenGraph card
+ * via Playwright Chromium. Every number matches verified local runs in data/benchmarks.json.
  */
-import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,6 +11,7 @@ const ROOT = join(__dirname, "..");
 const CARDS = [
   {
     slug: "markitdown",
+    outPath: join(__dirname, "markitdown-card.png"),
     badge: "AI & DOCUMENT PREP · ★ 205.7K",
     repo: "microsoft/markitdown v0.1.10",
     accent: "#F59E0B",
@@ -34,6 +34,7 @@ const CARDS = [
   },
   {
     slug: "duckdb",
+    outPath: join(__dirname, "duckdb-card.png"),
     badge: "FAST DATA & OLAP SQL · ★ 44.7K",
     repo: "duckdb/duckdb v2.0.1",
     accent: "#10B981",
@@ -43,7 +44,7 @@ const CARDS = [
     shockSub: "Faster than Python CSV loop · 160.4x faster than SQLite E2E",
     bullets: [
       "60.71 MB CSV → 6.32 MB ZSTD Parquet (9.6x smaller in 1 SQL line)",
-      "Includes exact p95 latency quantile + QUALIFY RANK() = 1 window",
+      "Includes live in-browser SQL studio + QUALIFY window queries",
     ],
     panelTitle: "1M-ROW CORRIDOR ROLLUP LATENCY (LOWER = BETTER)",
     bars: [
@@ -53,10 +54,11 @@ const CARDS = [
       { label: "DuckDB 2.0 Direct CSV", val: "35.3 ms", pct: 7, color: "#38BDF8" },
       { label: "DuckDB 2.0 ZSTD Parquet", val: "8.6 ms ⚡", pct: 3, color: "#10B981" },
     ],
-    footerNote: "Zero database server · Runs in-process inside Python/Node/CLI",
+    footerNote: "Zero database server · Runs in-process inside Python/Node/Wasm",
   },
   {
     slug: "hono",
+    outPath: join(__dirname, "hono-card.png"),
     badge: "EDGE & TYPED WEB · ★ 33.8K",
     repo: "honojs/hono v5.0.7",
     accent: "#818CF8",
@@ -78,7 +80,55 @@ const CARDS = [
     footerNote: "Tip: Always chain .get().post() so typeof app preserves route types!",
   },
   {
+    slug: "uv",
+    outPath: join(__dirname, "uv-card.png"),
+    badge: "PYTHON & DEVELOPER DX · ★ 94.2K",
+    repo: "astral-sh/uv v0.11.11",
+    accent: "#22D3EE",
+    accentSoft: "rgba(34, 211, 238, 0.15)",
+    headline: "Clean 16-Wheel Python Sandboxes Ready in 128.9 ms",
+    shockNum: "29.8x",
+    shockSub: "Faster than python -m venv + pip install (warm local cache)",
+    bullets: [
+      "APFS clonefile / hardlinks install 16 wheels with 0 duplicate bytes",
+      "PEP 723 (# /// script) runs self-contained .py files in 97.4 ms",
+    ],
+    panelTitle: "CLEAN ENV + 16 CACHED WHEELS (DARWIN ARM64)",
+    bars: [
+      { label: "python3 -m venv + pip E2E", val: "3,838.8 ms", pct: 100, color: "#64748B" },
+      { label: "pip install Alone (Warm)", val: "2,513.3 ms", pct: 66, color: "#F59E0B" },
+      { label: "python3 -m venv Alone", val: "1,325.4 ms", pct: 35, color: "#94A3B8" },
+      { label: "uv venv + uv pip E2E", val: "128.9 ms ⚡", pct: 5, color: "#22D3EE" },
+      { label: "uv run pep723_demo.py", val: "97.4 ms ⚡", pct: 4, color: "#10B981" },
+    ],
+    footerNote: "Tip: Set UV_LINK_MODE=copy when using cross-device Docker cache mounts!",
+  },
+  {
+    slug: "biome",
+    outPath: join(__dirname, "biome-card.png"),
+    badge: "EDGE & TYPED WEB · ★ 26.7K",
+    repo: "biomejs/biome v1.9.4",
+    accent: "#A78BFA",
+    accentSoft: "rgba(167, 139, 250, 0.15)",
+    headline: "Replace ESLint + Prettier with One Single-Pass Rust CST",
+    shockNum: "10.6x",
+    shockSub: "120 TypeScript files (18,930 LOC) checked in 127.6 ms vs 1,347.7 ms",
+    bullets: [
+      "Formats, sorts imports & catches 60 lint bugs in one parallel pass",
+      "One 25-line biome.json replaces 5 config files & 110+ npm packages",
+    ],
+    panelTitle: "120 TYPESCRIPT FILES · 18,930 LOC (LOWER = BETTER)",
+    bars: [
+      { label: "Prettier 3.10 + ESLint 9.39", val: "1,347.7 ms", pct: 100, color: "#64748B" },
+      { label: "ESLint v9 Alone", val: "794.7 ms", pct: 59, color: "#F59E0B" },
+      { label: "Prettier --check Alone", val: "553.0 ms", pct: 41, color: "#94A3B8" },
+      { label: "Biome check (Fmt + Lint)", val: "127.6 ms ⚡", pct: 10, color: "#10B981" },
+    ],
+    footerNote: "Pair biome check with tsc --noEmit in CI for full type-graph safety!",
+  },
+  {
     slug: "doc-rag-edge-stack",
+    outPath: join(__dirname, "doc-rag-edge-stack-card.png"),
     badge: "MULTI-REPO STACK RECIPE #01 · 284.2K ★",
     repo: "MarkItDown + DuckDB 2.0 FTS + Hono v5",
     accent: "#FF7E55",
@@ -97,10 +147,11 @@ const CARDS = [
       { label: "2b. DuckDB Okapi BM25 SQL", val: "6.18 ms", pct: 12, color: "#34D399" },
       { label: "3. Hono + Zod Token Packer", val: "14.7 µs (67.8k/s)", pct: 95, color: "#818CF8" },
     ],
-    footerNote: "Zero Pinecone bill · Exact SKU/GST/clause retrieval via BM25",
+    footerNote: "Zero Pinecone bill · Live Okapi BM25 search inside the guide!",
   },
   {
     slug: "arrow-fintech-recon",
+    outPath: join(__dirname, "arrow-fintech-recon-card.png"),
     badge: "MULTI-REPO STACK RECIPE #02 · 116.2K ★",
     repo: "Pydantic v2.14 + Polars v2.2 + DuckDB v2.0",
     accent: "#34D399",
@@ -119,7 +170,30 @@ const CARDS = [
       { label: "3. DuckDB Zero-Copy ASOF JOIN", val: "8.53 ms ⚡", pct: 15, color: "#10B981" },
       { label: "vs Naive CSV Handoff (Avoid!)", val: "57.79 ms (6.8x slower)", pct: 83, color: "#EF4444" },
     ],
-    footerNote: "Stop arguing Polars vs DuckDB — share Arrow pointers in RAM!",
+    footerNote: "Stop arguing Polars vs DuckDB: share Arrow pointers in RAM!",
+  },
+  {
+    slug: "og-hub",
+    outPath: join(ROOT, "assets", "og-hub.png"),
+    badge: "TRY THIS REPO v1 · 476.6K+ COMBINED ★",
+    repo: "7 Locally Benchmarked Guides + Live Playgrounds",
+    accent: "#FF7E55",
+    accentSoft: "rgba(255, 126, 85, 0.16)",
+    headline: "Stop Bookmarking Repos. Build Something Wild in 5 Minutes.",
+    shockNum: "7 Guides",
+    shockSub: "Real Apple Silicon benchmarks, architecture SVGs & live SQL/BM25 studios",
+    bullets: [
+      "Single-Repo Dives: MarkItDown, DuckDB 2.0, Hono v5, Astral uv & Biome",
+      "Stack Recipes: Zero-Cloud Doc RAG & Zero-Copy Arrow Fintech Recon",
+    ],
+    panelTitle: "VERIFIED APPLE SILICON HEADLINE BENCHMARKS",
+    bars: [
+      { label: "DuckDB 2.0 (1M UPI Rows)", val: "8.6 ms (160x vs SQLite)", pct: 96, color: "#10B981" },
+      { label: "Astral uv (Clean 16-Wheel Env)", val: "128.9 ms (29.8x vs pip)", pct: 92, color: "#22D3EE" },
+      { label: "Biome check (18.9K LOC TS)", val: "127.6 ms (10.6x faster)", pct: 86, color: "#818CF8" },
+      { label: "MarkItDown (4 Office/HTML Docs)", val: "-97.4% Token Diet", pct: 97, color: "#F59E0B" },
+    ],
+    footerNote: "100% reproducible sandboxes in examples/ · Zero mocked outputs",
   },
 ];
 
@@ -127,12 +201,12 @@ function buildCardHtml(c) {
   const barsHtml = c.bars
     .map(
       (b) => `
-      <div style="margin-bottom:15px;">
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; font-family:'JetBrains Mono', monospace;">
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; font-family:'JetBrains Mono', monospace;">
           <span style="color:#E2E8F0; font-weight:600;">${b.label}</span>
           <span style="color:${b.color}; font-weight:700;">${b.val}</span>
         </div>
-        <div style="height:10px; background:#1E293B; border-radius:999px; overflow:hidden;">
+        <div style="height:9px; background:#1E293B; border-radius:999px; overflow:hidden;">
           <div style="height:100%; width:${b.pct}%; background:${b.color}; border-radius:999px;"></div>
         </div>
       </div>`
@@ -176,7 +250,6 @@ function buildCardHtml(c) {
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
   <div style="display:flex; justify-content:space-between; align-items:center;">
     <div style="display:inline-flex; align-items:center; gap:10px; padding:7px 16px; border-radius:999px; background:${c.accentSoft}; border:1px solid ${c.accent}; color:${c.accent}; font-size:12.5px; font-weight:800; letter-spacing:0.05em; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace;">
       ${c.badge}
@@ -186,36 +259,33 @@ function buildCardHtml(c) {
     </div>
   </div>
 
-  <!-- Main 2-Column Content -->
-  <div style="display:grid; grid-template-columns: 1.12fr 0.88fr; gap:38px; align-items:center; my:auto;">
+  <div style="display:grid; grid-template-columns: 1.12fr 0.88fr; gap:38px; align-items:center;">
     <div>
-      <h1 style="font-size:40px; font-weight:800; line-height:1.13; letter-spacing:-0.03em; color:#FFFFFF; margin-bottom:20px;">
+      <h1 style="font-size:39px; font-weight:800; line-height:1.13; letter-spacing:-0.03em; color:#FFFFFF; margin-bottom:20px;">
         ${c.headline}
       </h1>
 
       <div style="background:#111928; border:1px solid #26344D; border-left:5px solid ${c.accent}; border-radius:14px; padding:16px 20px; margin-bottom:20px;">
         <div style="display:flex; align-items:baseline; gap:14px;">
-          <span style="font-size:46px; font-weight:800; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace; color:${c.accent}; letter-spacing:-0.03em; line-height:1;">${c.shockNum}</span>
-          <span style="font-size:15.5px; color:#E2E8F0; font-weight:600; line-height:1.35;">${c.shockSub}</span>
+          <span style="font-size:44px; font-weight:800; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace; color:${c.accent}; letter-spacing:-0.03em; line-height:1; white-space:nowrap; flex-shrink:0;">${c.shockNum}</span>
+          <span style="font-size:15px; color:#E2E8F0; font-weight:600; line-height:1.35;">${c.shockSub}</span>
         </div>
       </div>
 
       ${bulletsHtml}
     </div>
 
-    <!-- Right Chart Panel -->
-    <div style="background:#101827; border:1px solid #283650; border-radius:18px; padding:24px 24px 14px; box-shadow:0 20px 44px rgba(0,0,0,0.45);">
-      <div style="font-size:11.5px; font-weight:800; letter-spacing:0.06em; color:#94A3B8; margin-bottom:18px; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace;">
+    <div style="background:#101827; border:1px solid #283650; border-radius:18px; padding:22px 24px 14px; box-shadow:0 20px 44px rgba(0,0,0,0.45);">
+      <div style="font-size:11.5px; font-weight:800; letter-spacing:0.06em; color:#94A3B8; margin-bottom:16px; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace;">
         ${c.panelTitle}
       </div>
       ${barsHtml}
-      <div style="margin-top:12px; padding-top:12px; border-top:1px solid #1E293B; font-size:12px; color:#94A3B8; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace;">
+      <div style="margin-top:10px; padding-top:11px; border-top:1px solid #1E293B; font-size:12px; color:#94A3B8; font-family:ui-monospace, 'JetBrains Mono', Menlo, monospace;">
         ${c.footerNote}
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
   <div style="display:flex; justify-content:space-between; align-items:center; padding-top:18px; border-top:1px solid #1E293B;">
     <div style="display:flex; align-items:center; gap:12px;">
       <div style="width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg, #FF7E55, #F59E0B); color:#090E17; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; font-family:monospace;">&gt;_</div>
@@ -248,9 +318,8 @@ async function main() {
   const page = await context.newPage();
   for (const card of CARDS) {
     await page.setContent(buildCardHtml(card), { waitUntil: "load" });
-    const outPath = join(__dirname, `${card.slug}-card.png`);
-    await page.screenshot({ path: outPath, type: "png" });
-    console.log(`Rendered 1200x675 card: linkedin/${card.slug}-card.png`);
+    await page.screenshot({ path: card.outPath, type: "png" });
+    console.log(`Rendered 1200x675 card: ${card.outPath}`);
   }
 
   await browser.close();
