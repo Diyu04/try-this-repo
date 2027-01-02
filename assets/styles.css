@@ -1556,7 +1556,7 @@ img, svg {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+  transition: border-color 0.14s ease, transform 0.12s ease;
 }
 
 .action-btn:hover {
