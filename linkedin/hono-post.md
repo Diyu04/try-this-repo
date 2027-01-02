@@ -1,20 +1,21 @@
-If you love tRPC's end-to-end TypeScript autocomplete, but hate that curl, Python scripts, and partner webhooks can't just hit normal REST URLs: spend 5 minutes trying `hono` v5.
+You don't need OpenAPI codegen scripts or custom RPC lock-in to get end-to-end TypeScript autocomplete over REST.
+In 49 lines of Hono v5, I benchmarked 374,964 GET req/s and 95,599 Zod-validated POST req/s on Node v26.
 
-I built a 49-line AI Token Budget & Cost Estimator microservice using `hono@5.0.7` + `@hono/zod-validator` in strict TypeScript to test its `hc<AppType>` RPC client and Web Standards test runner.
+Most TypeScript teams feel stuck between fragile OpenAPI generators that drift every Friday, or tRPC protocols that curl, Python scripts, and partner webhooks can't call naturally.
 
-Here is what happened when I ran 10,000 real `Request -> Middleware -> Router -> Zod Validation -> JSON Response` cycles locally on Node v26:
+Hono v5 (hono@5.0.7 + @hono/zod-validator) gives you a clean third option: standard Web Request/Response REST routes where TypeScript infers a typed client (hc<AppType>) with zero build steps.
 
-- `GET /v1/models`: 10,000 requests in 26.67 ms (374,964 req/s, 2.7 µs avg)
-- `POST /v1/quote` (with full Zod schema validation + cost math): 10,000 requests in 104.6 ms (95,599 req/s, 9.1 µs p50, 28.5 µs p99)
-- Zero open TCP ports needed for tests: `app.request('/v1/quote', ...)` runs pure Web-Standard `Request`/`Response` objects in memory, and the exact same file runs on Cloudflare Workers, Bun, Deno, or Node.
+Verified numbers from 10,000 in-memory request cycles on Apple Silicon:
+• GET /v1/models: 26.67 ms total (374,964 req/s, 2.7 us avg)
+• POST /v1/quote (Zod schema validation + pricing math): 104.6 ms total (95,599 req/s, 9.1 us p50)
+• Socket-free CI tests: app.request('/v1/quote') runs in memory with zero localhost port clashes, and the identical file runs on Cloudflare Workers, Bun, Deno, or Node.
 
-The #1 beginner mistake that breaks Hono's type magic:
-If you write `const app = new Hono(); app.post('/quote', ...);` as separate statements instead of chaining `.get(...).post(...)`, TypeScript loses the route return types and `hc<AppType>` falls back to `unknown`. Chain your routes and `tsc --noEmit` catches API drift before code ever ships.
+The #1 beginner mistake that breaks Hono's type inference:
+Writing "const app = new Hono();" and then "app.post(...)" on a separate statement drops the route generics. Chain ".get(...).post(...)" in one expression and tsc --noEmit catches API drift immediately.
 
-Try the live browser simulator (including triggering the Zod HTTP 400 guardrail) in my 5-minute visual guide:
+Poke the live 200/400 Zod simulator and step-by-step code walkthrough here:
 
-Live interactive guide: https://diyu04.github.io/try-this-repo/guides/hono.html
-Runnable TypeScript benchmark: https://github.com/Diyu04/try-this-repo/tree/main/examples/hono
-Upstream repo: https://github.com/honojs/hono
+Live guide: https://diyu04.github.io/try-this-repo/guides/hono.html
+Benchmark code: https://github.com/Diyu04/try-this-repo/tree/main/examples/hono
 
 #TypeScript #WebDev #BackendEngineering #Hono #CloudflareWorkers #OpenSource

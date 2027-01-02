@@ -1,24 +1,19 @@
-Before spinning up a $200/month cloud vector database just to search 500 internal engineering runbooks, vendor SLAs, Excel budgets, and GST invoices: try wiring these 3 open-source repos together:
+Do you actually need a $200/month cloud vector DB for 500 internal docs?
+I wired MarkItDown, DuckDB 2.0 BM25, and Hono v5 together locally: cold start from raw Office files on disk to ranked JSON citations took 200.8 ms.
 
-1. `microsoft/markitdown` (v0.1.10): turns `.xlsx`, `.docx`, `.pptx`, and bloated `.html` into clean Markdown while keeping pipe tables intact.
-2. `duckdb/duckdb` (v2.0.1): stores heading-split chunks in ZSTD Parquet and builds a native Okapi BM25 Full-Text Search (`fts`) index in SQL.
-3. `honojs/hono` (v5.0.7) + `zod`: wraps the index behind a typed `POST /v1/search` RPC endpoint that packs top citations up to the caller's exact `maxContextTokens` budget.
+Dense embedding models routinely fumble exact identifiers like "SAC 998315", "IGST 18%", or "DPDP Act PII" across vendor SLAs and Excel sheets.
 
-Why BM25 + heading-split Markdown works so well on enterprise docs:
-Dense embeddings routinely fumble exact strings like `SAC 998315`, `IGST 18%`, or `DPDP Act`. Splitting on `#` / `##` headings keeps Excel & invoice pipe headers attached to every row, and BM25 nails exact technical/legal terms for $0 in API calls.
+For internal runbooks, contracts, and invoices, three lightweight open-source tools click together cleanly with zero external daemons:
 
-Verified timings from running all 3 stages cold on my laptop:
-- 6 multi-format docs (133.9 KB) -> 16 Markdown chunks in 177.21 ms
-- DuckDB ZSTD Parquet (4,121 B, -96.9% size) + BM25 index build in 17.36 ms (6.18 ms SQL query)
-- Hono + Zod token-budgeted search API: 67,859 req/s (14.7 µs/req)
-- Cold start from raw Office files on disk to first typed HTTP citation JSON: 200.76 ms total.
+1. microsoft/markitdown (v0.1.10): converts .xlsx, .docx, .pptx, and bloated .html into 16 heading-split Markdown chunks (177.21 ms) so pipe tables never tear mid-row.
+2. duckdb/duckdb (v2.0.1): packs the 133.9 KB corpus into a 4.1 KB ZSTD Parquet file (-96.9% size) and builds a native Okapi BM25 FTS index in 17.36 ms (6.18 ms SQL search).
+3. honojs/hono (v5.0.7) + Zod: serves typed POST /v1/search citations at 67,859 req/s while enforcing maxContextTokens so prompts never overflow.
 
-Watch out for one DuckDB 2.0 quirk: filtering `match_bm25()` directly in `WHERE` throws a side-effect Binder Error: compute the score inside a `WITH` CTE first!
+One DuckDB 2.0 FTS gotcha: filtering match_bm25() directly inside WHERE throws a side-effect Binder Error. Compute bm25_score inside a WITH scored AS (...) CTE first.
 
-Interactive pipeline diagram + live token-budget packer demo:
-https://diyu04.github.io/try-this-repo/guides/doc-rag-edge-stack.html
+Try typing custom queries into the live in-browser Okapi BM25 + token-budget search engine in the guide:
 
-Full multi-repo code:
-https://github.com/Diyu04/try-this-repo/tree/main/examples/recipes/doc-rag-edge-stack
+Live recipe + BM25 search playground: https://diyu04.github.io/try-this-repo/guides/doc-rag-edge-stack.html
+Full 3-repo code: https://github.com/Diyu04/try-this-repo/tree/main/examples/recipes/doc-rag-edge-stack
 
 #RAG #DuckDB #Python #TypeScript #SystemDesign #OpenSource

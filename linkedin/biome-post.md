@@ -1,26 +1,25 @@
-# LinkedIn Launch Pack: Biome (`biomejs/biome` v1.9.4)
+Why parse every TypeScript file twice in CI?
+Across 120 TypeScript files (18,930 LOC), Prettier + ESLint v9 took 1,347.7 ms. Biome checked formatting, imports, and 60 lint bugs in 127.6 ms (10.6x faster).
 
-**Card Image:** `linkedin/biome-card.png` (1200x675)
+In almost every TypeScript repo, Node reads each file twice:
+1. Prettier parses .ts -> AST #1 -> checks whitespace (553.0 ms)
+2. ESLint + typescript-eslint re-reads .ts -> AST #2 -> runs lint rules (794.7 ms)
 
----
+I generated a 120-file TypeScript project (517 KB) seeded with formatting drift and 60 real lint bugs (== loose equality and var hoisting) and raced Prettier v3.10 + ESLint v9.39 against Biome v1.9.4 on Apple Silicon:
 
-Open almost any TypeScript CI workflow and watch Node parse every file twice:
-1. Prettier parses `.ts` -> AST #1 -> checks whitespace (**553.0 ms**)
-2. ESLint + `typescript-eslint` re-reads `.ts` -> AST #2 -> runs lint rules (**794.7 ms**)
+• Prettier + ESLint sequential CI gate: 1,347.73 ms
+• Biome format alone: 120.20 ms (4.6x faster than Prettier, 97% compatibility)
+• Biome check (format + import sort + 60 lint errors caught): 127.57 ms (10.6x faster)
 
-I generated a 120-file TypeScript codebase (**18,930 LOC**, 517 KB) seeded with formatting drift and 60 real lint bugs (`==` loose equality and `var` declarations) and raced **Prettier v3.10 + ESLint v9.39** against **Biome v1.9.4**:
+One 25-line biome.json replaces 5 config files and 110+ npm devDependencies by parsing once into a lossless Rust Concrete Syntax Tree across all CPU cores.
 
-- Prettier + ESLint sequential gate: **1,347.73 ms**
-- `biome check` (format + import sort + 60 lint errors caught): **127.57 ms** (**10.6x faster**)
+3 notes from testing it:
+1. Biome skips full TypeScript type-graph resolution to stay sub-150ms, so pair "biome check" with "tsc --noEmit" in CI.
+2. Run "biome migrate eslint --write" and "biome migrate prettier --write" instead of hand-writing configs.
+3. Enable vcs.useIgnoreFile in biome.json so Biome skips dist/ and ignored build folders automatically.
 
-Instead of two single-threaded JavaScript AST passes and 110+ `node_modules` packages, Biome parses once into a lossless Rust Concrete Syntax Tree across all CPU cores.
-
-3 practical notes from testing it:
-1. Biome skips full TypeScript type-graph resolution to stay sub-150ms, so pair `biome check` with `tsc --noEmit` in CI.
-2. Run `biome migrate eslint --write` and `biome migrate prettier --write` instead of writing `biome.json` from scratch.
-3. Enable `"vcs": { "enabled": true, "useIgnoreFile": true }` so Biome automatically skips `.gitignore` paths like `dist/`.
-
-Interactive AST diagnostic guide: https://diyu04.github.io/try-this-repo/guides/biome.html
-Benchmark sandbox: https://github.com/Diyu04/try-this-repo
+Interactive AST diagnostic playground + benchmark code:
+Live guide: https://diyu04.github.io/try-this-repo/guides/biome.html
+Source sandbox: https://github.com/Diyu04/try-this-repo/tree/main/examples/biome
 
 #TypeScript #WebDev #Rust #DeveloperExperience #OpenSource
